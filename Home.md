@@ -172,7 +172,6 @@ endsw
 setenv RUN_TYPE    "$argv[1]"
 
 if ( $RUN_TYPE == "configure" ) then
-	#./configure CFLAGS=-'O3 -D_LARGEFILE64_SOURCE=1 -DHAVE_HIDDEN -fPIC -ffast-math -funroll-loops -m64 -static-libgcc -static-libgfortran' --prefix=$ZLIB
  ./configure --prefix=$ZLIB --64 --static
  #>IMPORTANT: After running configure, add -fPIC to CFLAGS in Makefile before compiling: CFLAGS=-O3 -D_LARGEFILE64_SOURCE=1 -DHAVE_HIDDEN -fPIC
 endif
@@ -195,3 +194,6 @@ make install >& log.$RUN_TYPE
 endif
 
 ```
+
+* Run `$MASTERDIR/zlib-1.3/compile.sh <option>` which <option> to be _configure_, _make_ and _make_install_ to compile zlib
+* If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3_$compiler`
