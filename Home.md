@@ -141,3 +141,57 @@ endif
 
 * If compiled successfully, lib curl should be installed to `$MASTERDIR/ioapi-3.2/dependencies/curl.$compiler` where $compiler is either gcc or intel 
 
+### Compile zlib
+* Download zlib: `wget -P $MASTERDIR https://www.zlib.net/zlib-1.3.tar.gz`
+* Decompress the downloaded package
+`cd $MASTERDIR` 
+`tar -xvzf zlib-1.3.tar.gz` 
+`cd zlib-1.3` 
+* Create `$MASTERDIR/zlib-1.3/compile.sh` with the following content
+
+```
+#!/bin/tcsh
+
+# Select either gfortran or intel fortran compiler
+setenv compiler intel
+#setenv compiler gcc
+source $MASTERDIR/config_support_softwares.csh $compiler
+
+mkdir -p $ZLIB
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+	#./configure CFLAGS=-'O3 -D_LARGEFILE64_SOURCE=1 -DHAVE_HIDDEN -fPIC -ffast-math -funroll-loops -m64 -static-libgcc -static-libgfortran' --prefix=$ZLIB
+ ./configure --prefix=$ZLIB --64 --static
+ #>IMPORTANT: After running configure, add -fPIC to CFLAGS in Makefile before compiling: CFLAGS=-O3 -D_LARGEFILE64_SOURCE=1 -DHAVE_HIDDEN -fPIC
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make test >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+
+```
