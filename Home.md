@@ -57,7 +57,7 @@ setenv compiler    "$argv[1]"
  setenv CURL      $AUXILIARY/curl.$compiler
 ```
 
-### Compile curl library
+### **CURL**
 * Download curl source package 
 `git clone https://github.com/curl/curl.git $MASTERDIR/curl`
 * Change into `$MASTERDIR/curl`
@@ -141,12 +141,12 @@ endif
 
 * If compiled successfully, lib curl should be installed to `$MASTERDIR/ioapi-3.2/dependencies/curl.$compiler` where $compiler is either gcc or intel 
 
-### Compile zlib
+### **ZLIB**
 * Download zlib: `wget -P $MASTERDIR https://www.zlib.net/zlib-1.3.tar.gz`
 * Decompress the downloaded package
-`cd $MASTERDIR` 
-`tar -xvzf zlib-1.3.tar.gz` 
-`cd zlib-1.3` 
+ `cd $MASTERDIR`
+ `tar -xvzf zlib-1.3.tar.gz`
+ `cd zlib-1.3` 
 * Create `$MASTERDIR/zlib-1.3/compile.sh` with the following content
 
 ```
@@ -197,3 +197,59 @@ endif
 
 * Run `$MASTERDIR/zlib-1.3/compile.sh <option>` which <option> to be _configure_, _make_ and _make_install_ to compile zlib
 * If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3_$compiler`
+
+### **SZIP**
+* Download szip
+ `wget -P $MASTERDIR https://support.hdfgroup.org/ftp/lib-external/szip/2.1.1/src/szip-2.1.1.tar.gz`
+ `cd $MASTERDIR`
+ `tar -xvzf szip-2.1.1.tar.gz`
+ `cd szip-2.1.1`
+* Create `$MASTERDIR/szip-2.1.1/compile.sh` with the following content
+
+```
+#!/bin/tcsh
+
+##Select either gfortran or intel fortran compiler
+setenv compiler gcc
+#setenv compiler intel 
+source $MASTERDIR/config_support_softwares.csh $compiler
+
+mkdir -p $SZIP
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+ ./configure --prefix=$SZIP --disable-shared --enable-static
+ #>IMPORTANT: After running configure, add -fPIC to CFLAGS in Makefile
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make check >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+
+```
+* Run `$MASTERDIR/szip-2.1.1/compile.sh <option>` which <option> to be _configure_, _make_ and _make_install_ to compile zlib
+* If compiled successfully, szip should be installed under `$MASTERDIR/ioapi-3.2/dependencies/szip.2.1.1_$compiler`
