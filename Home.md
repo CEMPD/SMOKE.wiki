@@ -130,11 +130,13 @@ endif
 
 ```
 
-* Run `$MASTERDIR/curl/compile.csh <option>` to compile curl
-  * `$MASTERDIR/curl/compile.csh buildconf` (Only need one time for fresh clone of curl from github)
-  * `$MASTERDIR/curl/compile.csh configure` 
-  * `$MASTERDIR/curl/compile.csh make_clean`     (Optional; recommended when recompiling)
-  * `$MASTERDIR/curl/compile.csh make`      
-  * `$MASTERDIR/curl/compile.csh make_check`     (Optional; recommended when recompiling)
-  * `$MASTERDIR/curl/compile.csh make_install`
+* Run `$MASTERDIR/curl/compile.csh <option>` to compile curl:
+  `$MASTERDIR/curl/compile.csh buildconf`      (Only need one time for fresh clone of curl from github)
+  `$MASTERDIR/curl/compile.csh configure` 
+  `$MASTERDIR/curl/compile.csh make_clean`     (Optional; recommended when recompiling)
+  `$MASTERDIR/curl/compile.csh make`      
+  `$MASTERDIR/curl/compile.csh make_check`     (Optional; recommended when recompiling)
+  `$MASTERDIR/curl/compile.csh make_install`
+
+* If compiled successfully, lib curl should be installed to `$MASTERDIR/ioapi-3.2/dependencies/curl.$compiler` where $compiler is either gcc or intel 
 
