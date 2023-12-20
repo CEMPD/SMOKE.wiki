@@ -67,7 +67,7 @@ setenv compiler    "$argv[1]"
 ```
 #!/bin/tcsh
 
-#Load necessary modules
+# Select either gfortran or intel fortran compiler
 setenv compiler gcc
 #setenv compiler intel
 source $MASTERDIR/config_support_softwares.csh $compiler
@@ -129,3 +129,12 @@ make install >& log.$RUN_TYPE
 endif
 
 ```
+
+* Run `$MASTERDIR/curl/compile.csh <option>` to compile curl
+>  `$MASTERDIR/curl/compile.csh buildconf` (Only need one time for fresh clone of curl from github)
+>  `$MASTERDIR/curl/compile.csh configure` 
+>  `$MASTERDIR/curl/compile.csh make_clean`     (Optional; recommended when recompiling)
+>  `$MASTERDIR/curl/compile.csh make`      
+>  `$MASTERDIR/curl/compile.csh make_check`     (Optional; recommended when recompiling)
+>  `$MASTERDIR/curl/compile.csh make_install`
+
