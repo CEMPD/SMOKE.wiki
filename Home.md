@@ -131,7 +131,9 @@ endif
 ```
 
 * Run `$MASTERDIR/curl/compile.csh <option>` to compile curl:
+
   `$MASTERDIR/curl/compile.csh buildconf`      (Only need one time for fresh clone of curl from github)
+
   `$MASTERDIR/curl/compile.csh configure` 
   `$MASTERDIR/curl/compile.csh make_clean`     (Optional; recommended when recompiling)
   `$MASTERDIR/curl/compile.csh make`      
