@@ -27,9 +27,9 @@ endsw
 
 setenv compiler    "$argv[1]"
 
-#Load necessary modules
-source /etc/profile.d/modulex.csh
-module --force purge
+##Load necessary modules
+#source /etc/profile.d/modulex.csh
+#module --force purge
  if ($compiler == 'gcc') then
 #    module load gcc/9.1.0
      setenv CC gcc
@@ -62,7 +62,7 @@ module --force purge
 `git clone https://github.com/curl/curl.git $MASTERDIR/curl`
 * Change into `$MASTERDIR/curl`
 `cd $MASTERDIR/curl`
-* Create 
+* Create `$MASTERDIR/curl/compile.csh` with the following content
 
 ```
 #!/bin/tcsh
@@ -70,13 +70,14 @@ module --force purge
 #Load necessary modules
 setenv compiler gcc
 #setenv compiler intel
-source /proj/ie/proj/SMOKE/htran/external_software/config_support_softwares.csh $compiler
+source $MASTERDIR/config_support_softwares.csh $compiler
 
 mkdir -p $CURL
 
 switch ( $#argv )
    case 0:
       echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <buildconf>        : generate configure script (one time only)"      
       echo "     <configure>        : generate configuration for compilation"
       echo "     <make_clean>       : uninstall previous build"
       echo "     <make_check>       : build and run check, not install yet"
@@ -94,25 +95,11 @@ endif
 
 if ( $RUN_TYPE == "configure" ) then
  if ( $compiler == "gcc" ) then
- #setenv CFLAGS '-march=native -ffast-math -funroll-loopsi -mdynamic-no-pic -flto'
- #./configure CFLAGS='-ffixed-line-length-132 -march=native -ffast-math -funroll-loopsi -mdynamic-no-pic -flto' \
  ./configure CFLAGS='-ffast-math -funroll-loops -m64 -static-libgcc -static-libgfortran' \
              --prefix=$CURL \
              --disable-shared \
              --with-openssl \
              --with-zlib=$ZLIB
-             #--without-zlib
-             #--without-ssl \
-             #--disable-alt-svc --disable-ares --disable-cookies \
-             #--disable-basic-auth --disable-bearer-auth --disable-digest-auth --disable-kerberos-auth \
-             #--disable-negotiate-auth --disable-aws --disable-dateparse --disable-dnsshuffle \
-             #--disable-doh --disable-get-easy-options --disable-hsts --disable-http-auth \
-             #--disable-ipv6 --disable-manual --disable-netrc --disable-ntlm-wb --disable-progress-meter \
-             #--disable-proxy --disable-pthreads --disable-socketpair --disable-threaded-resolver \
-             #--disable-tls-srp --disable-unix-sockets --disable-verbose --disable-versioned-symbols \
-             #--enable-symbol-hiding --without-brotli --without-libpsl --without-nghttp2 \
-             #--without-ngtcp2 --without-zstd --without-libidn2 --without-librtmp \
-             # --disable-libcurl-option
  endif
  if ( $compiler == "intel" ) then
  ./configure CFLAGS='-O3 -traceback -xHost -static -static-intel' \
@@ -121,7 +108,6 @@ if ( $RUN_TYPE == "configure" ) then
              --without-ssl \
              --disable-threaded-resolver \
              --with-zlib=$ZLIB
-             #--with-openssl \ #openSSL was not detected with intel
  endif             
 endif
 
