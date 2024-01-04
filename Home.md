@@ -253,3 +253,74 @@ endif
 ```
 * Run `$MASTERDIR/szip-2.1.1/compile.sh <option>` which <option> to be _configure_, _make_ and _make_install_ to compile zlib
 * If compiled successfully, szip should be installed under `$MASTERDIR/ioapi-3.2/dependencies/szip.2.1.1_$compiler`
+
+### **HDF5**
+* Download szip
+ `wget -P $MASTERDIR --no-parent -nH --cut-dirs=6 https://hdf-wordpress-1.s3.amazonaws.com/wp-content/uploads/manual/HDF5/HDF5_1_14_3/src/hdf5-1.14.3.tar.gz`
+ `cd $MASTERDIR`
+ `tar -xvzf hdf5-1.14.3.tar.gz`
+ `cd hdf5-1.14.3`
+* Create `$MASTERDIR/hdf5-1.14.3/compile.sh` with the following content
+```
+#!/bin/tcsh
+
+#Load necessary modules
+setenv compiler gcc
+#setenv compiler intel
+source $MASTERDIR/config_support_softwares.csh $compiler
+
+mkdir -p $HDF5
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+ if ( $compiler == 'gcc' ) then
+ ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
+             --enable-static --disable-shared \
+             --enable-static-exec \
+             --enable-fortran --enable-cxx --enable-hl \
+             --enable-fast-install \
+             --enable-tests=no \
+             --disable-sharedlib-rpath
+ endif
+ if ( $compiler == 'intel' ) then
+ ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
+             CFLAGS="-diag-disable=10441 -fPIC -O3 -xHost -ip -align -static -static-intel" \
+             FFLAGS="-fPIC -O3 -xHost -ip -align -static -static-intel" \
+             CXXFLAGS="-fPIC -O3 -xHost -ip -align -static -static-intel" \
+             --enable-static --disable-shared \
+             --enable-static-exec \
+             --enable-fortran --enable-cxx --enable-hl \
+             --enable-tests=no \
+             --disable-sharedlib-rpath
+             #--enable-fast-install 
+ endif
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make  #>& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make test >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install #>& log.$RUN_TYPE
+endif
+```
