@@ -59,9 +59,9 @@ setenv compiler    "$argv[1]"
 
 ### **CURL**
 * Download curl source package 
-`git clone https://github.com/curl/curl.git $MASTERDIR/curl`
-* Change into `$MASTERDIR/curl`
-`cd $MASTERDIR/curl`
+`git clone https://github.com/curl/curl.git $MASTERDIR/curl`  
+* Change into `$MASTERDIR/curl`  
+`cd $MASTERDIR/curl`  
 * Create `$MASTERDIR/curl/compile.csh` with the following content
 
 ```
@@ -142,11 +142,12 @@ endif
 * If compiled successfully, lib curl should be installed to `$MASTERDIR/ioapi-3.2/dependencies/curl.$compiler` where $compiler is either gcc or intel 
 
 ### **ZLIB**
-* Download zlib: `wget -P $MASTERDIR https://www.zlib.net/zlib-1.3.tar.gz`
-* Decompress the downloaded package
- `cd $MASTERDIR`
- `tar -xvzf zlib-1.3.tar.gz`
- `cd zlib-1.3` 
+* Download zlib:   
+`wget -P $MASTERDIR https://www.zlib.net/zlib-1.3.tar.gz`   
+* Decompress the downloaded package   
+ `cd $MASTERDIR`   
+ `tar -xvzf zlib-1.3.tar.gz`   
+ `cd zlib-1.3`   
 * Create `$MASTERDIR/zlib-1.3/compile.sh` with the following content
 
 ```
@@ -199,11 +200,11 @@ endif
 * If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3_$compiler`
 
 ### **SZIP**
-* Download szip
- `wget -P $MASTERDIR https://support.hdfgroup.org/ftp/lib-external/szip/2.1.1/src/szip-2.1.1.tar.gz`
- `cd $MASTERDIR`
- `tar -xvzf szip-2.1.1.tar.gz`
- `cd szip-2.1.1`
+* Download szip   
+ `wget -P $MASTERDIR https://support.hdfgroup.org/ftp/lib-external/szip/2.1.1/src/szip-2.1.1.tar.gz`   
+ `cd $MASTERDIR`   
+ `tar -xvzf szip-2.1.1.tar.gz`   
+ `cd szip-2.1.1`   
 * Create `$MASTERDIR/szip-2.1.1/compile.sh` with the following content
 
 ```
@@ -255,11 +256,11 @@ endif
 * If compiled successfully, szip should be installed under `$MASTERDIR/ioapi-3.2/dependencies/szip.2.1.1_$compiler`
 
 ### **HDF5**
-* Download hdf5
- `wget -P $MASTERDIR https://hdf-wordpress-1.s3.amazonaws.com/wp-content/uploads/manual/HDF5/HDF5_1_14_3/src/hdf5-1.14.3.tar.gz`
- `cd $MASTERDIR`
- `tar -xvzf hdf5-1.14.3.tar.gz`
- `cd hdf5-1.14.3`
+* Download hdf5   
+ `wget -P $MASTERDIR https://hdf-wordpress-1.s3.amazonaws.com/wp-content/uploads/manual/HDF5/HDF5_1_14_3/src/hdf5-1.14.3.tar.gz`   
+ `cd $MASTERDIR`   
+ `tar -xvzf hdf5-1.14.3.tar.gz`   
+ `cd hdf5-1.14.3`   
 * Create `$MASTERDIR/hdf5-1.14.3/compile.sh` with the following content
 ```
 #!/bin/tcsh
@@ -331,11 +332,11 @@ endif
 ### **NETCDF**
 * Two NETCDF packages are required: netcdf-c and netcdf-fortran
 #### **netcdf-c**
-* Download netcdf-c
- `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-c/4.9.2/netcdf-c-4.9.2.tar.gz`
- `cd $MASTERDIR`
- `tar -xvzf netcdf-c-4.9.2.tar.gz`
- `cd netcdf-c-4.9.2`
+* Download netcdf-c   
+ `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-c/4.9.2/netcdf-c-4.9.2.tar.gz`   
+ `cd $MASTERDIR`    
+ `tar -xvzf netcdf-c-4.9.2.tar.gz`   
+ `cd netcdf-c-4.9.2`   
 * Create `$MASTERDIR/netcdf-c-4.9.2/compile.sh` with the following content
 
 ```
@@ -411,11 +412,11 @@ endif
 * If compiled successfully, netcdf-c should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdfc.4.9.2_$compiler`
 
 #### **netcdf-fortran**
-* Download netcdf-fortran
- `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-fortran/4.6.1/netcdf-fortran-4.6.1.tar.gz`
- `cd $MASTERDIR`
- `tar -xvzf netcdf-fortran-4.6.1.tar.gz`
- `cd netcdf-fortran-4.6.1`
+* Download netcdf-fortran   
+ `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-fortran/4.6.1/netcdf-fortran-4.6.1.tar.gz`   
+ `cd $MASTERDIR`   
+ `tar -xvzf netcdf-fortran-4.6.1.tar.gz`   
+ `cd netcdf-fortran-4.6.1`   
 * Create `$MASTERDIR/netcdf-fortran-4.6.1/compile.sh` with the following content
 ```
 #!/bin/tcsh
@@ -471,11 +472,11 @@ endif
 
 
 ### **IOAPI**
-* Download ioapi-3.2 source package from CMAS center
-`wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz`  
-`mkdir -p $MASTERDIR/ioapi-3.2`  
+* Download ioapi-3.2 source package from CMAS center    
+`wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz`     
+`mkdir -p $MASTERDIR/ioapi-3.2`    
 `tar -xvzf $MASTERDIR/ioapi-3.2.tar.gz --directory $MASTERDIR/ioapi-3.2`  
-* Change into `$MASTERDIR/ioapi-3.2`
+* Change into `$MASTERDIR/ioapi-3.2`  
 `cd $MASTERDIR/ioapi-3.2`  
 * Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
 ```
