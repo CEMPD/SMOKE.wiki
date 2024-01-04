@@ -551,3 +551,5 @@ source ./IOAPI.config.csh $BIN
  make all # >& compile.$BIN.log
 
 ```
+* Create Makefile from provide Makefile.template
+`cp Makefile.template Makefile`
