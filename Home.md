@@ -251,12 +251,12 @@ make install >& log.$RUN_TYPE
 endif
 
 ```
-* Run `$MASTERDIR/szip-2.1.1/compile.sh <option>` which <option> to be _configure_, _make_ and _make_install_ to compile zlib
+* Run `$MASTERDIR/szip-2.1.1/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
 * If compiled successfully, szip should be installed under `$MASTERDIR/ioapi-3.2/dependencies/szip.2.1.1_$compiler`
 
 ### **HDF5**
-* Download szip
- `wget -P $MASTERDIR --no-parent -nH --cut-dirs=6 https://hdf-wordpress-1.s3.amazonaws.com/wp-content/uploads/manual/HDF5/HDF5_1_14_3/src/hdf5-1.14.3.tar.gz`
+* Download hdf5
+ `wget -P $MASTERDIR https://hdf-wordpress-1.s3.amazonaws.com/wp-content/uploads/manual/HDF5/HDF5_1_14_3/src/hdf5-1.14.3.tar.gz`
  `cd $MASTERDIR`
  `tar -xvzf hdf5-1.14.3.tar.gz`
  `cd hdf5-1.14.3`
@@ -324,3 +324,88 @@ if ( $RUN_TYPE == "make_install" ) then
 make install #>& log.$RUN_TYPE
 endif
 ```
+
+* Run `$MASTERDIR/hdf5-1.14.3/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile hdf5
+* If compiled successfully, hdf5 should be installed under `$MASTERDIR/ioapi-3.2/dependencies/hdf5.1.14.3_$compiler`
+
+### **NETCDF**
+* Two NETCDF packages are required: netcdf-c and netcdf-fortran
+#### **netcdf-c***
+* Download netcdf-c
+ `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-c/4.9.2/netcdf-c-4.9.2.tar.gz`
+ `cd $MASTERDIR`
+ `tar -xvzf netcdf-c-4.9.2.tar.gz`
+ `cd netcdf-c-4.9.2`
+* Create `$MASTERDIR/netcdf-c-4.9.2/compile.sh` with the following content
+
+```
+#!/bin/tcsh
+
+#Load necessary modules
+setenv compiler gcc
+#setenv compiler intel
+source $MASTERDIR/config_support_softwares.csh $compiler
+
+mkdir -p $NETCDFC
+
+setenv CPPFLAGS "-I${HDF5}/include -I${SZIP}/include -I${ZLIB}/include" #  -I${CURL}/include"
+setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib" #-L${CURL}/lib"
+#setenv LIBS     "-lhdf5_hl -lhdf5 -lm -lz -lsz" # Does not need this
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+ if ( $compiler == 'gcc' ) then
+ ./configure --prefix=$NETCDFC \
+             --disable-dap \
+             --disable-shared \
+             --disable-examples \
+             --enable-static \
+             --disable-byterange \
+             --disable-plugins \
+	     CFLAGS='-static -static-libgcc -static-libgfortran' \
+             --disable-libxml2
+ endif
+ if ( $compiler == 'intel' ) then
+ ./configure --prefix=$NETCDFC \
+             --disable-dap \
+             --disable-examples \
+             --disable-shared \
+             --disable-byterange \
+             --disable-libxml2 \
+             --disable-plugins \
+	     CFLAGS='-static -static-intel' \
+             --enable-static
+ endif
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make check >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+```
+
+* Run `$MASTERDIR/netcdf-c-4.9.2/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
+* If compiled successfully, netcdf-c should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdfc.4.9.2_$compiler`
