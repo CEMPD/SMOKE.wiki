@@ -493,8 +493,6 @@ switch ( $#argv )
   case 3:
 endsw
 
- 
-
  setenv IOAPI_HOME $MASTERDIR/ioapi-3.2
  setenv IOAPI_BASE $IOAPI_HOME
  setenv IOAPILIBS  ${IOAPI_HOME}/${BIN}
@@ -530,5 +528,26 @@ if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' 
      setenv NCFLIBS "-L${NETCDFF}/lib -lnetcdff -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
      setenv INCDIRS "-I${IOAPI_HOME}/ioapi" # -I${NFINCD} -I${NCINCD}" # -I${SZIP}/include -I${ZLIB}/include"
 endif
+
+```
+
+* Create `$MASTERDIR/ioapi-3.2/compile.ioapi.csh` with the following content
+```
+#!/bin/csh
+
+#setenv BIN Linux2_x86_64ifort
+setenv BIN Linux2_x86_64
+source ./IOAPI.config.csh $BIN
+
+#echo $BIN
+#rm -rf $IOAPI_HOME/Makefile $IOAPI_HOME/ioapi/Makefile.nocpl.sed $IOAPI_HOME/ioapi/Makeinclude.${BIN}
+#      ln -s  $IOAPI_HOME/Makefile.${BIN}                       $IOAPI_HOME/Makefile
+#      ln -s  $IOAPI_HOME/Makefile.nocpl.sed.${BIN}             $IOAPI_HOME/ioapi/Makefile.nocpl.sed
+#      ln -s  $IOAPI_HOME/Makeinclude.${BIN}                    $IOAPI_HOME/ioapi/Makeinclude.${BIN}
+
+ make clean
+#make dirs
+ cd $IOAPI_HOME
+ make all # >& compile.$BIN.log
 
 ```
