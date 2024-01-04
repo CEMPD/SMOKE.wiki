@@ -195,7 +195,7 @@ endif
 
 ```
 
-* Run `$MASTERDIR/zlib-1.3/compile.sh <option>` which <option> to be _configure_, _make_ and _make_install_ to compile zlib
+* Run `$MASTERDIR/zlib-1.3/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
 * If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3_$compiler`
 
 ### **SZIP**
