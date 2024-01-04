@@ -472,11 +472,11 @@ endif
 
 ### **IOAPI**
 * Download ioapi-3.2 source package from CMAS center
-``wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz``
-``mkdir -p $MASTERDIR/ioapi-3.2``
-``tar -xvzf $MASTERDIR/ioapi-3.2.tar.gz --directory $MASTERDIR/ioapi-3.2``
+`wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz`  
+`mkdir -p $MASTERDIR/ioapi-3.2`  
+`tar -xvzf $MASTERDIR/ioapi-3.2.tar.gz --directory $MASTERDIR/ioapi-3.2`  
 * Change into `$MASTERDIR/ioapi-3.2`
-``cd $MASTERDIR/ioapi-3.2``
+`cd $MASTERDIR/ioapi-3.2`  
 * Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
 ```
 #!/bin/csh
