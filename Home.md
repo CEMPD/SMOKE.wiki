@@ -264,7 +264,7 @@ endif
 ```
 #!/bin/tcsh
 
-#Load necessary modules
+##Select either gfortran or intel fortran compiler
 setenv compiler gcc
 #setenv compiler intel
 source $MASTERDIR/config_support_softwares.csh $compiler
@@ -330,7 +330,7 @@ endif
 
 ### **NETCDF**
 * Two NETCDF packages are required: netcdf-c and netcdf-fortran
-#### **netcdf-c***
+#### **netcdf-c**
 * Download netcdf-c
  `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-c/4.9.2/netcdf-c-4.9.2.tar.gz`
  `cd $MASTERDIR`
@@ -341,7 +341,7 @@ endif
 ```
 #!/bin/tcsh
 
-#Load necessary modules
+##Select either gfortran or intel fortran compiler
 setenv compiler gcc
 #setenv compiler intel
 source $MASTERDIR/config_support_softwares.csh $compiler
@@ -409,3 +409,65 @@ endif
 
 * Run `$MASTERDIR/netcdf-c-4.9.2/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
 * If compiled successfully, netcdf-c should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdfc.4.9.2_$compiler`
+
+#### **netcdf-fortran**
+* Download netcdf-fortran
+ `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-fortran/4.6.1/netcdf-fortran-4.6.1.tar.gz`
+ `cd $MASTERDIR`
+ `tar -xvzf netcdf-fortran-4.6.1.tar.gz`
+ `cd netcdf-fortran-4.6.1`
+* Create `$MASTERDIR/netcdf-fortran-4.6.1/compile.sh` with the following content
+```
+#!/bin/tcsh
+
+##Select either gfortran or intel fortran compiler
+setenv compiler gcc
+#setenv compiler intel
+source $MASTERDIR/config_support_softwares.csh $compiler
+
+mkdir -p $NETCDFF
+
+setenv LIBS `${NETCDFC}/bin/nc-config --libs`
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+ ./configure --prefix=$NETCDFF CFLAGS='-static' \
+             --disable-shared \
+             --enable-static \
+             --disable-zstandard-plugin \
+             --enable-fast-install 
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make check >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+```
+
+* Run `$MASTERDIR/netcdf-fortran-4.6.1/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
+* If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdff.4.6.1_$compiler`
+
+
+### **IOAPI**
