@@ -1,4 +1,4 @@
-# SMOKE INSTALLATION INSTRUCTIONS (Incompleted at this time)
+# SMOKE Installation Instructions (Incompleted at this time)
 
 Required pre-installation packages:
 - IOAPI
@@ -84,11 +84,11 @@ cd $IOAPI_HOME
 make clean
 #make dirs
 make all # >& compile.$BIN.log
-
 ```
+
 * Create Makefile from provide Makefile.template   
 `cp $MASTERDIR/ioapi-3.2/Makefile.template $MASTERDIR/ioapi-3.2/Makefile`
-* Modify $MASTERDIR/ioapi-3.2/Makefile as follow   
+* Modify `$MASTERDIR/ioapi-3.2/Makefile` as follow   
 ```
 #      ----------   I/O API Build System directory definitions  --------
 
@@ -102,7 +102,7 @@ TOOLDIR    = $(BASEDIR)/m3tools
 OBJDIR     = $(BASEDIR)/$(BIN)
 ```
 
-* Also comment out the `${IODIR}/Makefile ${TOOLDIR}/Makefile` in `configure` section in the in the $MASTERDIR/ioapi-3.2/Makefile
+* Also comment out the `${IODIR}/Makefile ${TOOLDIR}/Makefile` in `configure` section in the in the `$MASTERDIR/ioapi-3.2/Makefile`
 ```
 configure: #${IODIR}/Makefile ${TOOLDIR}/Makefile
 	(cd $(IODIR)   ;  sed $(SEDCMD) < Makefile.$(CPLMODE).sed > Makefile )
