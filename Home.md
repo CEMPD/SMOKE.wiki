@@ -242,14 +242,14 @@ make all # >& $SMK_HOME/LOG.compile.$BIN
 ```
 BASEDIR = ${SMK_HOME}/src
 INCDIR  = ${BASEDIR}/inc
-OBJDIR  = ${SMK_HOME}/${BIN}.no_check_bounds
+OBJDIR  = ${SMK_HOME}/${BIN}
 
 IOBASE  = ${IOAPI_HOME}
 IODIR   = ${IOBASE}/ioapi
 IOBIN   = ${IOBASE}/${BIN}
 IOINC   = ${IODIR}/fixed_src
 
-INSTDIR = ${SMK_HOME}/${BIN}.no_check_bounds
+INSTDIR = ${SMK_HOME}/${BIN}
 
 ##  Architecture dependent stuff
 
