@@ -584,8 +584,8 @@ source $MASTERDIR/config_support_softwares.csh $compiler
 
 mkdir -p $NETCDFC
 
-setenv CPPFLAGS "-I${HDF5}/include -I${SZIP}/include -I${ZLIB}/include" #  -I${CURL}/include"
-setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib" #-L${CURL}/lib"
+setenv CPPFLAGS "-I${HDF5}/include -I${SZIP}/include -I${ZLIB}/include"
+setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib"
 #setenv LIBS     "-lhdf5_hl -lhdf5 -lm -lz -lsz" # Does not need this
 
 switch ( $#argv )
