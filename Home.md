@@ -4,7 +4,7 @@ Required pre-installation packages:
 - IOAPI
 - Netcdf-C and Netcdf-Fortran, HDF5
 
-The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR** 
+The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
 
 ### **IOAPI**
@@ -249,8 +249,8 @@ setenv compiler    "$argv[1]"
 #!/bin/tcsh
 
 # Select either gfortran or intel fortran compiler
-setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
 source $MASTERDIR/config_support_softwares.csh $compiler
 
 mkdir -p $CURL
@@ -392,8 +392,8 @@ endif
 #!/bin/tcsh
 
 ##Select either gfortran or intel fortran compiler
-setenv compiler gcc
-#setenv compiler intel 
+#setenv compiler gcc
+setenv compiler intel 
 source $MASTERDIR/config_support_softwares.csh $compiler
 
 mkdir -p $SZIP
@@ -447,8 +447,8 @@ endif
 #!/bin/tcsh
 
 ##Select either gfortran or intel fortran compiler
-setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
 source $MASTERDIR/config_support_softwares.csh $compiler
 
 mkdir -p $HDF5
@@ -524,8 +524,8 @@ endif
 #!/bin/tcsh
 
 ##Select either gfortran or intel fortran compiler
-setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
 source $MASTERDIR/config_support_softwares.csh $compiler
 
 mkdir -p $NETCDFC
@@ -603,8 +603,8 @@ endif
 #!/bin/tcsh
 
 ##Select either gfortran or intel fortran compiler
-setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
 source $MASTERDIR/config_support_softwares.csh $compiler
 
 mkdir -p $NETCDFF
