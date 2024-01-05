@@ -508,6 +508,7 @@ endif
 ```
 
 * Run `$MASTERDIR/zlib-1.3/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
+* **NOTE**:  After running `$MASTERDIR/zlib-1.3/compile.sh configure` add `-fPIC` to the end of CFLAGS in Makefile before continue compiling
 * If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3_$compiler`
 
 ### **SZIP**
