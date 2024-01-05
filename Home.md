@@ -1,8 +1,8 @@
 # SMOKE Installation Instructions (Incompleted at this time)
 
-Required pre-installation packages:
-- IOAPI
-- Netcdf-C and Netcdf-Fortran, HDF5
+- Instructions for IOAPI
+- Instructions for SMOKE
+- Required pre-installation packages: netcdf-c and netcdf-Fortran, hdf5, curl, zlib, szip
 
 The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
@@ -186,7 +186,148 @@ ARCHLIB   = -static -L/usr/lib64 -lm -lpthread -lc
 `$MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
 
 
+### **SMOKE**
+* Clone latest release version of SMOKE (version 5.0 at the time of this instruction) from CMAS center   
+`cd $MASTERDIR`    
+`git clone https://github.com/CEMPD/SMOKE.git SMOKE_v5.0` 
+* Create `$MASTERDIR/SMOKE_v5.0/SMOKE_INSTALL.config.csh` with content
+```
+#!/bin/csh
 
+ setenv SMK_HOME $MASTERDIR/SMOKE_v5.0 
+#setenv BIN Linux2_x86_64       # if using gfotran
+ setenv BIN Linux2_x86_64ifort  # if using intel fortran
+ #> source IOAPI config to get same variable $BIN and libraries that were used to compile IOAPI
+source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get same variable $BIN and libraries 
+
+```
+
+* Create `$MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh` with content   
+```
+#!/bin/csh
+
+ source ./SMOKE_INSTALL.config.csh
+#echo $BIN
+
+ cd $SMK_HOME/src
+ 
+ 
+ 
+ mkdir -p $SMK_HOME/$BIN
+ 
+#unlink Makeinclude 
+#if ( ${BIN} == 'Linux2_x86_64' ) then
+#   module load gcc
+#   ln -s Makeinclude.gfortran Makeinclude
+#endif
+#if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
+#   module load intel
+#   ln -s Makeinclude.ifort.no_check_bounds Makeinclude
+#endif
+
+#> Before compiling, update Makeinclude with the following:
+#          point INSTDIR to correct path
+#          point BASEDIR to correct path
+#          point IOBASE to correct path
+#          OBJDIR to correct path
+#          EFLAG to correct compiler. eg., INtel, GNU, PGI
+
+cd $SMK_HOME
+make clean
+make all # >& $SMK_HOME/LOG.compile.$BIN
+
+```
+
+* If using intel compiler, modify `$MASTERDIR/SMOKE_v5.0/src/Makeinclude` as follow
+```
+BASEDIR = ${SMK_HOME}/src
+INCDIR  = ${BASEDIR}/inc
+OBJDIR  = ${SMK_HOME}/${BIN}.no_check_bounds
+
+IOBASE  = ${IOAPI_HOME}
+IODIR   = ${IOBASE}/ioapi
+IOBIN   = ${IOBASE}/${BIN}
+IOINC   = ${IODIR}/fixed_src
+
+INSTDIR = ${SMK_HOME}/${BIN}.no_check_bounds
+
+##  Architecture dependent stuff
+
+include ${IODIR}/Makeinclude.${BIN}
+
+F90 = $(FC)
+
+ IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN} -traceback -xHost  #  Intel, Absoft, Pathscale, UNIX Fortran
+# IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}                #  GNU   Fortran
+# IFLAGS = -I${IOINC} -I${INCDIR} -M${IOBIN}                #  Sun   Fortran
+# IFLAGS = -I${IOINC} -I${INCDIR} -module ${OBJDIR} -module ${IOBIN}    #  PGI Fortran:  order *important*
+
+ EFLAG = -extend-source 132 -zero -static-intel -debug  #  Intel Fortran
+# EFLAG = -ffixed-line-length-132  -fno-backslash       #  GNU   Fortran
+# EFLAG = -Mextend -Mbackslash                          #  PGI Fortran
+# EFLAG = -e                                            #  Sun   Fortran
+# EFLAG = -W132                                         #  Absoft   Fortran
+
+FFLAGS  = ${IFLAGS} ${EFLAG} ${DEFINEFLAGS} ${PARFLAGS} ${FOPTFLAGS} ${ARCHFLAGS}
+
+LDFLAGS = ${IFLAGS} ${DEFINEFLAGS} ${ARCHFLAGS}
+
+ARFLAGS = rv
+
+SMKLIB = -L${OBJDIR} -lsmoke
+
+########  netCDF-4 needs "-lnetcdff -lnetcdf":
+
+# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf ${PVMLIBS}
+# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf  
+  IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS} 
+```
+
+
+* If using gfortran compiler, modify `$MASTERDIR/SMOKE_v5.0/src/Makeinclude` as follow
+```
+BASEDIR = ${SMK_HOME}/src
+INCDIR  = ${BASEDIR}/inc
+OBJDIR  = ${SMK_HOME}/${BIN}
+
+IOBASE  = ${IOAPI_HOME}
+IODIR   = ${IOBASE}/ioapi
+IOBIN   = ${IOBASE}/${BIN}
+IOINC   = ${IODIR}/fixed_src
+
+INSTDIR = ${SMK_HOME}/${BIN}
+
+##  Architecture dependent stuff
+
+include ${IODIR}/Makeinclude.${BIN}
+
+F90 = $(FC)
+
+# IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}                #  Intel, Absoft, Pathscale, UNIX Fortran
+ IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}                #  GNU   Fortran
+# IFLAGS = -I${IOINC} -I${INCDIR} -M${IOBIN}                #  Sun   Fortran
+# IFLAGS = -I${IOINC} -I${INCDIR} -module ${OBJDIR} -module ${IOBIN}    #  PGI Fortran:  order *important*
+
+# EFLAG = -extend-source 132 -zero                      #  Intel Fortran
+ EFLAG = -ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -march=native -ffast-math -funroll-loops #  GNU   Fortran
+# EFLAG = -Mextend -Mbackslash                          #  PGI Fortran
+# EFLAG = -e                                            #  Sun   Fortran
+# EFLAG = -W132                                         #  Absoft   Fortran
+
+FFLAGS  = ${IFLAGS} ${EFLAG} ${DEFINEFLAGS} ${PARFLAGS} ${FOPTFLAGS} ${ARCHFLAGS}
+
+LDFLAGS = ${IFLAGS} ${DEFINEFLAGS} ${ARCHFLAGS}
+
+ARFLAGS = rv
+
+SMKLIB = -L${OBJDIR} -lsmoke
+
+########  netCDF-4 needs "-lnetcdff -lnetcdf":
+
+# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf ${PVMLIBS}
+# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf  
+IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS} 
+```
 
 
 
