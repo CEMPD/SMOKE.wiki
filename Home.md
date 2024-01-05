@@ -6,7 +6,7 @@
 
 The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
-** NOTE ** Although these instructions are for both gcc/gfortran and intel compilers, using gcc/gfrotran is *NOT* recommended due to inconsistency in gcc. Using intel compiler is highly recommended.  
+*NOTE* Although these instructions are for both gcc/gfortran and intel compilers, using gcc/gfrotran is *NOT* recommended due to inconsistency in gcc. Using intel compiler is highly recommended.  
 
 
 ### **IOAPI**
