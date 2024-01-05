@@ -2,7 +2,7 @@
 
 - Instructions for IOAPI
 - Instructions for SMOKE
-- Required pre-installation packages: netcdf-c and netcdf-Fortran, hdf5, curl, zlib, szip
+- Required pre-installation packages: netcdf-c and netcdf-fortran, hdf5, zlib, szip
 
 The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
@@ -365,92 +365,9 @@ setenv compiler    "$argv[1]"
  setenv NETCDFC   $AUXILIARY/netcdfc.4.9.2_$compiler
  setenv ZLIB      $AUXILIARY/zlib.1.3_$compiler
  setenv SZIP      $AUXILIARY/szip.2.1.1_$compiler
- setenv CURL      $AUXILIARY/curl.$compiler
 ```
 
-### **CURL**
-* Download curl source package 
-`git clone https://github.com/curl/curl.git $MASTERDIR/curl`  
-* Change into `$MASTERDIR/curl`  
-`cd $MASTERDIR/curl`  
-* Create `$MASTERDIR/curl/compile.csh` with the following content
 
-```
-#!/bin/tcsh
-
-# Select either gfortran or intel fortran compiler
-#setenv compiler gcc
-setenv compiler intel
-source $MASTERDIR/config_support_softwares.csh $compiler
-
-mkdir -p $CURL
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
-      echo "     <buildconf>        : generate configure script (one time only)"      
-      echo "     <configure>        : generate configuration for compilation"
-      echo "     <make_clean>       : uninstall previous build"
-      echo "     <make_check>       : build and run check, not install yet"
-      echo "     <make_install>     : finall installation; must be run after make_check"
-      exit( 1 )
-endsw
-
-setenv RUN_TYPE    "$argv[1]"
-
-## Run ./buildconf one time to generate configure script
-if ( $RUN_TYPE == "buildconf" ) then
-#./buildconf
-autoreconf -fi
-endif
-
-if ( $RUN_TYPE == "configure" ) then
- if ( $compiler == "gcc" ) then
- ./configure CFLAGS='-ffast-math -funroll-loops -m64 -static' \
-             --prefix=$CURL \
-             --disable-shared \
-             --without-ssl \
-             --with-zlib=$ZLIB
- endif
- if ( $compiler == "intel" ) then
- ./configure CFLAGS='-O3 -traceback -xHost -static -static-intel' \
-             --prefix=$CURL \
-             --disable-shared \
-             --without-ssl \
-             --disable-threaded-resolver \
-             --with-zlib=$ZLIB
- endif             
-endif
-
-if ( $RUN_TYPE == "make_clean" ) then
-make clean
-make uninstall
-endif
-
-if ( $RUN_TYPE == "make" ) then
-make >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_check" ) then
-make test >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_install" ) then
-make install >& log.$RUN_TYPE
-endif
-
-```
-
-* Run `$MASTERDIR/curl/compile.csh <option>` to compile curl:
-
-  `$MASTERDIR/curl/compile.csh buildconf`      (Only need one time for fresh clone of curl from github)   
-  `$MASTERDIR/curl/compile.csh configure`    
-  `$MASTERDIR/curl/compile.csh make_clean`     (Optional; recommended when recompiling)   
-  `$MASTERDIR/curl/compile.csh make`      
-  `$MASTERDIR/curl/compile.csh make_check`     (Optional; recommended when recompiling)    
-  `$MASTERDIR/curl/compile.csh make_install`    
-
-* If compiled successfully, lib curl should be installed to `$MASTERDIR/ioapi-3.2/dependencies/curl.$compiler` where $compiler is either gcc or intel 
 
 ### **ZLIB**
 * Download zlib:   
@@ -507,8 +424,14 @@ endif
 
 ```
 
-* Run `$MASTERDIR/zlib-1.3/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
-* **NOTE**:  After running `$MASTERDIR/zlib-1.3/compile.sh configure` add `-fPIC` to the end of CFLAGS in Makefile before continue compiling
+* Run `$MASTERDIR/zlib-1.3/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
+  `$MASTERDIR/zlib-1.3/compile.sh configure`
+* **NOTE**:  After running `$MASTERDIR/zlib-1.3/compile.sh configure` add `-fPIC` to the end of CFLAGS in Makefile before continue compiling       
+  `$MASTERDIR/zlib-1.3/compile.sh make_clean`     (Optional; recommended when recompiling)   
+  `$MASTERDIR/zlib-1.3/compile.sh make`      
+  `$MASTERDIR/zlib-1.3/compile.sh make_check`     (Optional; recommended when recompiling)    
+  `$MASTERDIR/zlib-1.3/compile.sh make_install`    
+
 * If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3_$compiler`
 
 ### **SZIP**
