@@ -57,6 +57,94 @@ setenv compiler    "$argv[1]"
  setenv CURL      $AUXILIARY/curl.$compiler
 ```
 
+### **IOAPI**
+* Download ioapi-3.2 source package from CMAS center    
+`wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz`     
+`mkdir -p $MASTERDIR/ioapi-3.2`    
+`tar -xvzf $MASTERDIR/ioapi-3.2.tar.gz --directory $MASTERDIR/ioapi-3.2`  
+* Change into `$MASTERDIR/ioapi-3.2`  
+`cd $MASTERDIR/ioapi-3.2`  
+* **NOTE** This instruction assumes all required software packages are precompiled under `$MASTERDIR/ioapi-3.2/dependencies`. If this not the case, follow instructions to install the required software packages in the subsequent sections.
+ 
+* Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
+```
+#!/bin/csh
+
+unsetenv BIN
+
+switch ( $#argv )
+  case 0:
+     echo "SCRIPT ERROR: BIN parameter <Linux2_x86_64ifort|Linux2_x86_64> must be set"
+     exit(1)
+  breaksw
+  case 1:
+     setenv BIN $argv[1]
+  breaksw
+  case 2:
+  case 3:
+endsw
+
+ setenv IOAPI_HOME $MASTERDIR/ioapi-3.2
+ setenv IOAPI_BASE $IOAPI_HOME
+ setenv IOAPILIBS  ${IOAPI_HOME}/${BIN}
+ setenv IOAPIINCD  ${IOAPI_HOME}/${BIN}
+ setenv IOBIN      ${IOAPI_HOME}/${BIN}
+
+ setenv BASEDIR    ${PWD}
+ setenv INSTALL    ${PWD}
+ setenv LIBINST    ${INSTALL}/${BIN}
+ setenv BININST    ${INSTALL}/${BIN}
+ setenv CPLMODE    nocpl
+ setenv IOAPIDEFS  "-DIOAPI_NCF4" 
+ setenv PVMINCL 
+ setenv VERSION    '3.2-${CPLMODE}'
+
+if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
+     module load gcc/9.1.0
+     setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_gcc
+     setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_gcc
+     setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_gcc
+     setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_gcc
+     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_gcc
+     setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
+     setenv INCDIRS "-I${IOAPI_HOME}/ioapi" # -I${NFINCD} -I${NCINCD}"
+endif
+if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
+     module load intel
+     setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_intel
+     setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_intel
+     setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_intel
+     setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_intel
+     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_intel
+     setenv NCFLIBS "-L${NETCDFF}/lib -lnetcdff -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
+     setenv INCDIRS "-I${IOAPI_HOME}/ioapi" # -I${NFINCD} -I${NCINCD}" # -I${SZIP}/include -I${ZLIB}/include"
+endif
+
+```
+
+* Create `$MASTERDIR/ioapi-3.2/compile.ioapi.csh` with the following content
+```
+#!/bin/csh
+
+#setenv BIN Linux2_x86_64ifort
+setenv BIN Linux2_x86_64
+source ./IOAPI.config.csh $BIN
+
+#echo $BIN
+#rm -rf $IOAPI_HOME/Makefile $IOAPI_HOME/ioapi/Makefile.nocpl.sed $IOAPI_HOME/ioapi/Makeinclude.${BIN}
+#      ln -s  $IOAPI_HOME/Makefile.${BIN}                       $IOAPI_HOME/Makefile
+#      ln -s  $IOAPI_HOME/Makefile.nocpl.sed.${BIN}             $IOAPI_HOME/ioapi/Makefile.nocpl.sed
+#      ln -s  $IOAPI_HOME/Makeinclude.${BIN}                    $IOAPI_HOME/ioapi/Makeinclude.${BIN}
+
+ make clean
+#make dirs
+ cd $IOAPI_HOME
+ make all # >& compile.$BIN.log
+
+```
+* Create Makefile from provide Makefile.template
+`cp Makefile.template Makefile`
+
 ### **CURL**
 * Download curl source package 
 `git clone https://github.com/curl/curl.git $MASTERDIR/curl`  
@@ -471,88 +559,3 @@ endif
 * If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdff.4.6.1_$compiler`
 
 
-### **IOAPI**
-* Download ioapi-3.2 source package from CMAS center    
-`wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz`     
-`mkdir -p $MASTERDIR/ioapi-3.2`    
-`tar -xvzf $MASTERDIR/ioapi-3.2.tar.gz --directory $MASTERDIR/ioapi-3.2`  
-* Change into `$MASTERDIR/ioapi-3.2`  
-`cd $MASTERDIR/ioapi-3.2`  
-* Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
-```
-#!/bin/csh
-
-unsetenv BIN
-
-switch ( $#argv )
-  case 0:
-     echo "SCRIPT ERROR: BIN parameter <Linux2_x86_64ifort|Linux2_x86_64> must be set"
-     exit(1)
-  breaksw
-  case 1:
-     setenv BIN $argv[1]
-  breaksw
-  case 2:
-  case 3:
-endsw
-
- setenv IOAPI_HOME $MASTERDIR/ioapi-3.2
- setenv IOAPI_BASE $IOAPI_HOME
- setenv IOAPILIBS  ${IOAPI_HOME}/${BIN}
- setenv IOAPIINCD  ${IOAPI_HOME}/${BIN}
- setenv IOBIN      ${IOAPI_HOME}/${BIN}
-
- setenv BASEDIR    ${PWD}
- setenv INSTALL    ${PWD}
- setenv LIBINST    ${INSTALL}/${BIN}
- setenv BININST    ${INSTALL}/${BIN}
- setenv CPLMODE    nocpl
- setenv IOAPIDEFS  "-DIOAPI_NCF4" 
- setenv PVMINCL 
- setenv VERSION    '3.2-${CPLMODE}'
-
-if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
-     module load gcc/9.1.0
-     setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_gcc
-     setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_gcc
-     setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_gcc
-     setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_gcc
-     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_gcc
-     setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
-     setenv INCDIRS "-I${IOAPI_HOME}/ioapi" # -I${NFINCD} -I${NCINCD}"
-endif
-if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
-     module load intel
-     setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_intel
-     setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_intel
-     setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_intel
-     setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_intel
-     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_intel
-     setenv NCFLIBS "-L${NETCDFF}/lib -lnetcdff -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
-     setenv INCDIRS "-I${IOAPI_HOME}/ioapi" # -I${NFINCD} -I${NCINCD}" # -I${SZIP}/include -I${ZLIB}/include"
-endif
-
-```
-
-* Create `$MASTERDIR/ioapi-3.2/compile.ioapi.csh` with the following content
-```
-#!/bin/csh
-
-#setenv BIN Linux2_x86_64ifort
-setenv BIN Linux2_x86_64
-source ./IOAPI.config.csh $BIN
-
-#echo $BIN
-#rm -rf $IOAPI_HOME/Makefile $IOAPI_HOME/ioapi/Makefile.nocpl.sed $IOAPI_HOME/ioapi/Makeinclude.${BIN}
-#      ln -s  $IOAPI_HOME/Makefile.${BIN}                       $IOAPI_HOME/Makefile
-#      ln -s  $IOAPI_HOME/Makefile.nocpl.sed.${BIN}             $IOAPI_HOME/ioapi/Makefile.nocpl.sed
-#      ln -s  $IOAPI_HOME/Makeinclude.${BIN}                    $IOAPI_HOME/ioapi/Makeinclude.${BIN}
-
- make clean
-#make dirs
- cd $IOAPI_HOME
- make all # >& compile.$BIN.log
-
-```
-* Create Makefile from provide Makefile.template
-`cp Makefile.template Makefile`
