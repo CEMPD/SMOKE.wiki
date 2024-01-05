@@ -163,7 +163,7 @@ LINK = $(CC) -static -static-libgcc -static-libgfortran
 MODI = -I
 E132 = -ffixed-line-length-132
 
-MFLAGS    = -ffast-math -funroll-loops -m64  -Wall -Wsurprising -static -static-libgcc -static-libgfortran # -march=native -mtune=native
+MFLAGS    = -ffast-math -funroll-loops -m64 -static -static-libgcc -static-libgfortran # -march=native -mtune=native
 
 OMPFLAGS  = -fopenmp
 OMPLIBS   = -fopenmp
@@ -180,8 +180,10 @@ ARCHFLAGS = \
 PARFLAGS  =
 ARCHLIB   = -static -L/usr/lib64 -lm -lpthread -lc
 ```
-     
 
+**Now compile IOAPI**     
+`chmod 755 $MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
+`$MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
 
 
 
