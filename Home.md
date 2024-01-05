@@ -76,8 +76,8 @@ endif
 #!/bin/csh
 
 # Select either gfortran or intel fortran compiler
-#setenv BIN Linux2_x86_64ifort  # Using gfortran compiler
-setenv BIN Linux2_x86_64        # Using intel fortran compiler (ifort)
+#setenv BIN Linux2_x86_64       # Using gfortran compiler
+setenv BIN Linux2_x86_64ifort   # Using intel fortran compiler (ifort)
 source ./IOAPI.config.csh $BIN
 
 cd $IOAPI_HOME
@@ -86,9 +86,9 @@ make clean
 make all # >& compile.$BIN.log
 
 ```
-* Create Makefile from provide Makefile.template
+* Create Makefile from provide Makefile.template   
 `cp $MASTERDIR/ioapi-3.2/Makefile.template $MASTERDIR/ioapi-3.2/Makefile`
-* Modify $MASTERDIR/ioapi-3.2/Makefile as follow
+* Modify $MASTERDIR/ioapi-3.2/Makefile as follow   
 ```
 #      ----------   I/O API Build System directory definitions  --------
 
