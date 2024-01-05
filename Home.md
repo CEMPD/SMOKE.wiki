@@ -207,24 +207,11 @@ source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get s
 #!/bin/csh
 
  source ./SMOKE_INSTALL.config.csh
-#echo $BIN
+
+ mkdir -p $SMK_HOME/$BIN
 
  cd $SMK_HOME/src
- 
- 
- 
- mkdir -p $SMK_HOME/$BIN
- 
-#unlink Makeinclude 
-#if ( ${BIN} == 'Linux2_x86_64' ) then
-#   module load gcc
-#   ln -s Makeinclude.gfortran Makeinclude
-#endif
-#if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
-#   module load intel
-#   ln -s Makeinclude.ifort.no_check_bounds Makeinclude
-#endif
-
+  
 #> Before compiling, update Makeinclude with the following:
 #          point INSTDIR to correct path
 #          point BASEDIR to correct path
@@ -232,10 +219,9 @@ source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get s
 #          OBJDIR to correct path
 #          EFLAG to correct compiler. eg., INtel, GNU, PGI
 
-cd $SMK_HOME
+cd $SMK_HOME/src
 make clean
 make all # >& $SMK_HOME/LOG.compile.$BIN
-
 ```
 
 * If using intel compiler, modify `$MASTERDIR/SMOKE_v5.0/src/Makeinclude` as follow
@@ -257,7 +243,7 @@ include ${IODIR}/Makeinclude.${BIN}
 
 F90 = $(FC)
 
- IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN} -traceback -xHost  #  Intel, Absoft, Pathscale, UNIX Fortran
+ IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN} -traceback      #  Intel, Absoft, Pathscale, UNIX Fortran
 # IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}                #  GNU   Fortran
 # IFLAGS = -I${IOINC} -I${INCDIR} -M${IOBIN}                #  Sun   Fortran
 # IFLAGS = -I${IOINC} -I${INCDIR} -module ${OBJDIR} -module ${IOBIN}    #  PGI Fortran:  order *important*
@@ -328,7 +314,9 @@ SMKLIB = -L${OBJDIR} -lsmoke
 # IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf  
 IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS} 
 ```
-
+**Now compile SMOKE**     
+`chmod 755 $MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh`  
+`$MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh`  
 
 
 ## Installations instructions for required packages
