@@ -158,13 +158,13 @@ CC   = gcc
 CXX  = g++
 FC   = gfortran
 M4   = m4
-LINK = $(CC) -static -static-libgcc -static-libgfortran
+LINK = $(CC) -static
 
 ## Module-include-directory command
 MODI = -I
 E132 = -ffixed-line-length-132
 
-MFLAGS    = -ffast-math -funroll-loops -m64 -static -static-libgcc -static-libgfortran # -march=native -mtune=native
+MFLAGS    = -ffast-math -funroll-loops -m64 -static # -march=native -mtune=native
 
 OMPFLAGS  = -fopenmp
 OMPLIBS   = -fopenmp
