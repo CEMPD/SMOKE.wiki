@@ -406,7 +406,7 @@ endif
 
 if ( $RUN_TYPE == "configure" ) then
  if ( $compiler == "gcc" ) then
- ./configure CFLAGS='-ffast-math -funroll-loops -m64 -static-libgcc -static-libgfortran' \
+ ./configure CFLAGS='-ffast-math -funroll-loops -m64 -static' \
              --prefix=$CURL \
              --disable-shared \
              --with-openssl \
