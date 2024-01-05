@@ -409,7 +409,7 @@ if ( $RUN_TYPE == "configure" ) then
  ./configure CFLAGS='-ffast-math -funroll-loops -m64 -static' \
              --prefix=$CURL \
              --disable-shared \
-             --with-openssl \
+             --without-ssl \
              --with-zlib=$ZLIB
  endif
  if ( $compiler == "intel" ) then
