@@ -100,24 +100,22 @@ endsw
  setenv VERSION    '3.2-${CPLMODE}'
 
 if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
-     module load gcc/9.1.0
+     #module load gcc/9.1.0
      setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_gcc
      setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_gcc
      setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_gcc
      setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_gcc
      setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_gcc
      setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
-     setenv INCDIRS "-I${IOAPI_HOME}/ioapi" # -I${NFINCD} -I${NCINCD}"
 endif
 if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
-     module load intel
+     #module load intel/19.4
      setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_intel
      setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_intel
      setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_intel
      setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_intel
      setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_intel
      setenv NCFLIBS "-L${NETCDFF}/lib -lnetcdff -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
-     setenv INCDIRS "-I${IOAPI_HOME}/ioapi" # -I${NFINCD} -I${NCINCD}" # -I${SZIP}/include -I${ZLIB}/include"
 endif
 
 ```
@@ -126,24 +124,62 @@ endif
 ```
 #!/bin/csh
 
-#setenv BIN Linux2_x86_64ifort
-setenv BIN Linux2_x86_64
+# Select either gfortran or intel fortran compiler
+#setenv BIN Linux2_x86_64ifort  # Using gfortran compiler
+setenv BIN Linux2_x86_64        # Using intel fortran compiler (ifort)
 source ./IOAPI.config.csh $BIN
 
-#echo $BIN
-#rm -rf $IOAPI_HOME/Makefile $IOAPI_HOME/ioapi/Makefile.nocpl.sed $IOAPI_HOME/ioapi/Makeinclude.${BIN}
-#      ln -s  $IOAPI_HOME/Makefile.${BIN}                       $IOAPI_HOME/Makefile
-#      ln -s  $IOAPI_HOME/Makefile.nocpl.sed.${BIN}             $IOAPI_HOME/ioapi/Makefile.nocpl.sed
-#      ln -s  $IOAPI_HOME/Makeinclude.${BIN}                    $IOAPI_HOME/ioapi/Makeinclude.${BIN}
-
- make clean
+cd $IOAPI_HOME
+make clean
 #make dirs
- cd $IOAPI_HOME
- make all # >& compile.$BIN.log
+make all # >& compile.$BIN.log
 
 ```
 * Create Makefile from provide Makefile.template
-`cp Makefile.template Makefile`
+`cp $MASTERDIR/ioapi-3.2/Makefile.template $MASTERDIR/ioapi-3.2/Makefile`
+* Modify $MASTERDIR/ioapi-3.2/Makefile as follow
+```
+#      ----------   I/O API Build System directory definitions  --------
+
+VERSION    = 3.2-${CPLMODE}
+#BASEDIR    = ${PWD}              # No longer need cause it is defined in $MASTERDIR/ioapi-3.2/IOAPI.config.csh
+#NCFLIBS    = -lnetcdff -lnetcdf  # No longer need cause it is defined in $MASTERDIR/ioapi-3.2/IOAPI.config.csh
+IODIR      = $(BASEDIR)/ioapi
+FIXDIR     = $(IODIR)/fixed_src
+HTMLDIR    = $(BASEDIR)/HTML
+TOOLDIR    = $(BASEDIR)/m3tools
+OBJDIR     = $(BASEDIR)/$(BIN)
+```
+
+* Also comment out the `${IODIR}/Makefile ${TOOLDIR}/Makefile` in `configure` section in the in the $MASTERDIR/ioapi-3.2/Makefile
+```
+configure: #${IODIR}/Makefile ${TOOLDIR}/Makefile
+	(cd $(IODIR)   ;  sed $(SEDCMD) < Makefile.$(CPLMODE).sed > Makefile )
+	(cd $(TOOLDIR) ;  sed $(SEDCMD) < Makefile.$(CPLMODE).sed > Makefile )
+``` 
+
+**NOTE 1**
+
+**NOTE for using Intel Fortran Compiler**
+* Intel® C++ Compiler Classic (icc) is removed in the oneAPI 2024.0 release ([see this link](https://community.intel.com/t5/Intel-Fortran-Compiler/REMOVAL-NOTICE-Intel-C-Compiler-Classic/td-p/1545805)) and therefore will not work for compiling the softwares in this instruction.
+* Modify the $IOAPI_HOME/ioapi/Makeinclude.Linux2_x86_64ifort as follow:
+```
+#OMPFLAGS  = -openmp      # for Intel compilers, version 15 or earlier
+#OMPLIBS   = -openmp
+ OMPFLAGS  = -qopenmp
+ OMPLIBS   = -qopenmp -qopenmp-link=static -static-intel
+
+COPTFLAGS = -O3 ${MFLAGS}
+FOPTFLAGS = -O3 -unroll -stack-temps -safe-cray-ptr \
+  -convert big_endian -assume byterecl  ${MFLAGS}
+```
+
+
+
+
+
+
+
 
 ### **CURL**
 * Download curl source package 
