@@ -59,7 +59,7 @@ if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
      setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_gcc
      setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_gcc
      setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_gcc
-     setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
+     setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz -ldl"
 endif
 if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
      #module load intel/19.4
