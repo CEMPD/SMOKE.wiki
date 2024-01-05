@@ -2,60 +2,10 @@
 
 Required pre-installation packages:
 - IOAPI
-- Netcdf-C and Netcdf-Fortran
-- HDF5
+- Netcdf-C and Netcdf-Fortran, HDF5
 
-## Installations instructions for required packages
-* The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR** 
-* Create C-shell script `$MASTERDIR/config_support_softwares.csh` with the following content
+The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR** 
 
-```
-#!/bin/csh -f
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compiler argument must be set: <intel/gcc>"
-      exit( 1 )
-breaksw
-   case 1:
-breaksw
-   case 2:
-      echo "SCRIPT ERROR: too many input arguments. Abort!"
-      exit( 1 )
-breaksw
-endsw
-
-setenv compiler    "$argv[1]"
-
-##Load necessary modules
-#source /etc/profile.d/modulex.csh
-#module --force purge
- if ($compiler == 'gcc') then
-#    module load gcc/9.1.0
-     setenv CC gcc
-     setenv CXX g++
-     setenv FC gfortran
-     #setenv CFLAGS "-ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -march=native -ffast-math -funroll-loops"
- else if ($compiler == 'intel') then
-#    module load intel
-     setenv CC icc
-     setenv CXX icpc
-     setenv FC ifort
- else
-     echo "SCRIPT ERROR: compiler parameter is not recognized. Abort!"
-     exit( 1 )
- endif
-
-
-#> Critical Folder Locations for Installed Software
- setenv AUXILIARY $MASTERDIR/ioapi-3.2/dependencies 
- setenv HDF5      $AUXILIARY/hdf5.1.14.3_$compiler
- setenv NETCDFF   $AUXILIARY/netcdff.4.6.1_$compiler
- setenv NETCDFC   $AUXILIARY/netcdfc.4.9.2_$compiler
- setenv ZLIB      $AUXILIARY/zlib.1.3_$compiler
- setenv SZIP      $AUXILIARY/szip.2.1.1_$compiler
- setenv CURL      $AUXILIARY/curl.$compiler
-```
 
 ### **IOAPI**
 * Download ioapi-3.2 source package from CMAS center    
@@ -64,7 +14,8 @@ setenv compiler    "$argv[1]"
 `tar -xvzf $MASTERDIR/ioapi-3.2.tar.gz --directory $MASTERDIR/ioapi-3.2`  
 * Change into `$MASTERDIR/ioapi-3.2`  
 `cd $MASTERDIR/ioapi-3.2`  
-* **NOTE** This instruction assumes all required software packages are precompiled under `$MASTERDIR/ioapi-3.2/dependencies`. If this not the case, follow instructions to install the required software packages in the subsequent sections.
+
+**NOTE** This instruction assumes all required software packages are precompiled under `$MASTERDIR/ioapi-3.2/dependencies`. If this not the case, follow **Installations instructions for required packages** in the subsequent sections.
  
 * Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
 ```
@@ -158,7 +109,30 @@ configure: #${IODIR}/Makefile ${TOOLDIR}/Makefile
 	(cd $(TOOLDIR) ;  sed $(SEDCMD) < Makefile.$(CPLMODE).sed > Makefile )
 ``` 
 
-**NOTE 1**
+* Modify $MASTERDIR/ioapi-3.2/ioapi/Makefile.nocpl.sed as follow   
+```
+# Architecture dependent stuff
+
+MAKEINCLUDE.$(BIN)
+ 
+#DEFINEFLAGS  =                $(ARCHFLAGS) $(PARFLAGS)
+#DEFINEFLAGS = -DIOAPICPL=1   $(ARCHFLAGS) $(PARFLAGS)
+#DEFINEFLAGS = -DIOAPI_PNCF=1 $(ARCHFLAGS) $(PARFLAGS)
+DEFINEFLAGS = -DIOAPI_NCF4=1 $(ARCHFLAGS) $(PARFLAGS)
+#DEFINEFLAGS = -DIOAPI_PNCF=1 -DIOAPI_NCF4=1 $(ARCHFLAGS) $(PARFLAGS)
+
+#VFLAG  = -DVERSION='3.2-cpl'
+#VFLAG  = -DVERSION='3.2-cpl-mpi'
+#VFLAG  = -DVERSION='3.2-cpl-ncf4'
+#VFLAG  = -DVERSION='3.2-cpl-ncf4-mpi'
+#VFLAG  = -DVERSION='3.2-nocpl-mpi'
+VFLAG  = -DVERSION='3.2-nocpl-ncf4'
+#VFLAG  = -DVERSION='3.2-nocpl-ncf4-mpi'
+#VFLAG   = -DVERSION='3.2-nocpl'
+```
+
+
+
 
 **NOTE for using Intel Fortran Compiler**
 * Intel® C++ Compiler Classic (icc) is removed in the oneAPI 2024.0 release ([see this link](https://community.intel.com/t5/Intel-Fortran-Compiler/REMOVAL-NOTICE-Intel-C-Compiler-Classic/td-p/1545805)) and therefore will not work for compiling the softwares in this instruction.
@@ -174,12 +148,93 @@ FOPTFLAGS = -O3 -unroll -stack-temps -safe-cray-ptr \
   -convert big_endian -assume byterecl  ${MFLAGS}
 ```
 
+**NOTE for using gfortran compiler**
+* Executable files compiled with gfortran always check for version of glibc on the OS system upon execution, and will crash if there is discrepancy in glibc version the files were compiled with and the one the OS system that they are executed on. This practice makes gfortran-compiled executable files not portable (i.e., files compiled on one system can not be executed on another system). For portability, intel fortran compiler is recommended.
+* Modify the $IOAPI_HOME/ioapi/Makeinclude.Linux2_x86_64 as follow:
+```
+AR   = ar
+CC   = gcc
+CXX  = g++
+FC   = gfortran
+M4   = m4
+LINK = $(CC) -static -static-libgcc -static-libgfortran
+
+## Module-include-directory command
+MODI = -I
+E132 = -ffixed-line-length-132
+
+MFLAGS    = -ffast-math -funroll-loops -m64  -Wall -Wsurprising -static -static-libgcc -static-libgfortran # -march=native -mtune=native
+
+OMPFLAGS  = -fopenmp
+OMPLIBS   = -fopenmp
+COPTFLAGS = -O3 ${MFLAGS}
+FOPTFLAGS = -O3 -std=legacy ${MFLAGS}
+FPPFLAGS  = -DF90=1
+FSFLAGS   = -fno-automatic
+ARCHFLAGS = \
+ -DAUTO_ARRAYS=1 \
+ -DF90=1 -DFLDMN=1 \
+ -DFSTR_L=int \
+ -DIOAPI_NO_STDOUT=1 \
+ -DNEED_ARGS=1
+PARFLAGS  =
+ARCHLIB   = -static -L/usr/lib64 -lm -lpthread -lc
+```
+     
 
 
 
 
 
 
+
+## Installations instructions for required packages
+* Create C-shell script `$MASTERDIR/config_support_softwares.csh` with the following content
+
+```
+#!/bin/csh -f
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compiler argument must be set: <intel/gcc>"
+      exit( 1 )
+breaksw
+   case 1:
+breaksw
+   case 2:
+      echo "SCRIPT ERROR: too many input arguments. Abort!"
+      exit( 1 )
+breaksw
+endsw
+
+setenv compiler    "$argv[1]"
+
+ if ($compiler == 'gcc') then
+#    module load gcc/9.1.0
+     setenv CC gcc
+     setenv CXX g++
+     setenv FC gfortran
+     #setenv CFLAGS "-ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -march=native -ffast-math -funroll-loops"
+ else if ($compiler == 'intel') then
+#    module load intel/19.4
+     setenv CC icc
+     setenv CXX icpc
+     setenv FC ifort
+ else
+     echo "SCRIPT ERROR: compiler parameter is not recognized. Abort!"
+     exit( 1 )
+ endif
+
+
+#> Critical Folder Locations for Installed Software
+ setenv AUXILIARY $MASTERDIR/ioapi-3.2/dependencies 
+ setenv HDF5      $AUXILIARY/hdf5.1.14.3_$compiler
+ setenv NETCDFF   $AUXILIARY/netcdff.4.6.1_$compiler
+ setenv NETCDFC   $AUXILIARY/netcdfc.4.9.2_$compiler
+ setenv ZLIB      $AUXILIARY/zlib.1.3_$compiler
+ setenv SZIP      $AUXILIARY/szip.2.1.1_$compiler
+ setenv CURL      $AUXILIARY/curl.$compiler
+```
 
 ### **CURL**
 * Download curl source package 
