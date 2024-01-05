@@ -84,8 +84,7 @@ source ./IOAPI.config.csh $BIN
 
 cd $IOAPI_HOME
 make clean
-#make dirs
-make all # >& compile.$BIN.log
+make all >& compile.$BIN.log
 ```
 
 * Create Makefile from provide Makefile.template   
@@ -626,7 +625,7 @@ make uninstall
 endif
 
 if ( $RUN_TYPE == "make" ) then
-make  #>& log.$RUN_TYPE
+make  >& log.$RUN_TYPE
 endif
 
 if ( $RUN_TYPE == "make_check" ) then
@@ -634,7 +633,7 @@ make test >& log.$RUN_TYPE
 endif
 
 if ( $RUN_TYPE == "make_install" ) then
-make install #>& log.$RUN_TYPE
+make install >& log.$RUN_TYPE
 endif
 ```
 
