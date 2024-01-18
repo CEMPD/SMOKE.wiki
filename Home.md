@@ -678,6 +678,7 @@ setenv RUN_TYPE    "$argv[1]"
 
 if ( $RUN_TYPE == "configure" ) then
  ./configure --prefix=$NETCDFF CFLAGS='-static' \
+             CPPFLAGS=-I${NETCDFC}/include \ 
              --disable-shared \
              --enable-static \
              --disable-zstandard-plugin \
