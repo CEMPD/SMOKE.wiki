@@ -147,6 +147,8 @@ VFLAG  = -DVERSION='3.2-nocpl-ncf4'
 COPTFLAGS = -O3 ${MFLAGS}
 FOPTFLAGS = -O3 -unroll -stack-temps -safe-cray-ptr \
   -convert big_endian -assume byterecl  ${MFLAGS}
+
+##No change to the remaining lines
 ```
 
 **NOTE for using gfortran compiler**
@@ -180,6 +182,9 @@ ARCHFLAGS = \
  -DNEED_ARGS=1
 PARFLAGS  =
 ARCHLIB   = -static -L/usr/lib64 -lm -lpthread -lc
+
+M4DEFFILE = $(PVM_ROOT)/conf/$(PVM_ARCH).m4
+PVMLIBS   = # -lpvm3
 ```
 
 **Now compile IOAPI**     
