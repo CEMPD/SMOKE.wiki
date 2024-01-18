@@ -376,7 +376,7 @@ setenv compiler    "$argv[1]"
  `cd $MASTERDIR`   
  `tar -xvzf zlib-1.3.tar.gz`   
  `cd zlib-1.3`   
-* Create `$MASTERDIR/zlib-1.3/compile.sh` with the following content
+* Create `$MASTERDIR/zlib-1.3/compile.csh` with the following content
 
 ```
 #!/bin/tcsh
@@ -424,7 +424,8 @@ endif
 
 ```
 
-* Run `$MASTERDIR/zlib-1.3/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
+* `chmod u+x $MASTERDIR/zlib-1.3/compile.csh`
+* Run `$MASTERDIR/zlib-1.3/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
   `$MASTERDIR/zlib-1.3/compile.sh configure`
 * **NOTE**:  After running `$MASTERDIR/zlib-1.3/compile.sh configure` add `-fPIC` to the end of CFLAGS in Makefile before continue compiling       
   `$MASTERDIR/zlib-1.3/compile.sh make_clean`     (Optional; recommended when recompiling)   
@@ -440,7 +441,7 @@ endif
  `cd $MASTERDIR`   
  `tar -xvzf szip-2.1.1.tar.gz`   
  `cd szip-2.1.1`   
-* Create `$MASTERDIR/szip-2.1.1/compile.sh` with the following content
+* Create `$MASTERDIR/szip-2.1.1/compile.csh` with the following content
 
 ```
 #!/bin/tcsh
@@ -487,7 +488,9 @@ make install >& log.$RUN_TYPE
 endif
 
 ```
-* Run `$MASTERDIR/szip-2.1.1/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
+
+* `chmod u+x $MASTERDIR/szip-2.1.1/compile.csh`
+* Run `$MASTERDIR/szip-2.1.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
 * If compiled successfully, szip should be installed under `$MASTERDIR/ioapi-3.2/dependencies/szip.2.1.1_$compiler`
 
 ### **HDF5**
@@ -496,7 +499,7 @@ endif
  `cd $MASTERDIR`   
  `tar -xvzf hdf5-1.14.3.tar.gz`   
  `cd hdf5-1.14.3`   
-* Create `$MASTERDIR/hdf5-1.14.3/compile.sh` with the following content
+* Create `$MASTERDIR/hdf5-1.14.3/compile.csh` with the following content
 ```
 #!/bin/tcsh
 
@@ -561,7 +564,8 @@ make install >& log.$RUN_TYPE
 endif
 ```
 
-* Run `$MASTERDIR/hdf5-1.14.3/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile hdf5
+* `chmod u+x $MASTERDIR/hdf5-1.14.3/compile.csh`
+* Run `$MASTERDIR/hdf5-1.14.3/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile hdf5
 * If compiled successfully, hdf5 should be installed under `$MASTERDIR/ioapi-3.2/dependencies/hdf5.1.14.3_$compiler`
 
 ### **NETCDF**
@@ -572,7 +576,7 @@ endif
  `cd $MASTERDIR`    
  `tar -xvzf netcdf-c-4.9.2.tar.gz`   
  `cd netcdf-c-4.9.2`   
-* Create `$MASTERDIR/netcdf-c-4.9.2/compile.sh` with the following content
+* Create `$MASTERDIR/netcdf-c-4.9.2/compile.csh` with the following content
 
 ```
 #!/bin/tcsh
@@ -643,7 +647,8 @@ make install >& log.$RUN_TYPE
 endif
 ```
 
-* Run `$MASTERDIR/netcdf-c-4.9.2/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
+* `chmod u+x $MASTERDIR/netcdf-c-4.9.2/compile.csh`
+* Run `$MASTERDIR/netcdf-c-4.9.2/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
 * If compiled successfully, netcdf-c should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdfc.4.9.2_$compiler`
 
 #### **netcdf-fortran**
@@ -652,7 +657,7 @@ endif
  `cd $MASTERDIR`   
  `tar -xvzf netcdf-fortran-4.6.1.tar.gz`   
  `cd netcdf-fortran-4.6.1`   
-* Create `$MASTERDIR/netcdf-fortran-4.6.1/compile.sh` with the following content
+* Create `$MASTERDIR/netcdf-fortran-4.6.1/compile.csh` with the following content
 ```
 #!/bin/tcsh
 
@@ -664,6 +669,8 @@ source $MASTERDIR/config_support_softwares.csh $compiler
 mkdir -p $NETCDFF
 
 setenv LIBS `${NETCDFC}/bin/nc-config --libs`
+setenv CPPFLAGS "-I${NETCDFC}/include"
+
 switch ( $#argv )
    case 0:
       echo "SCRIPT ERROR: compile script must have a valid option from the following:"
@@ -678,7 +685,6 @@ setenv RUN_TYPE    "$argv[1]"
 
 if ( $RUN_TYPE == "configure" ) then
  ./configure --prefix=$NETCDFF CFLAGS='-static' \
-             CPPFLAGS=-I${NETCDFC}/include \ 
              --disable-shared \
              --enable-static \
              --disable-zstandard-plugin \
@@ -702,8 +708,8 @@ if ( $RUN_TYPE == "make_install" ) then
 make install >& log.$RUN_TYPE
 endif
 ```
-
-* Run `$MASTERDIR/netcdf-fortran-4.6.1/compile.sh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
+* `chmod u+x $MASTERDIR/netcdf-fortran-4.6.1/compile.csh`
+* Run `$MASTERDIR/netcdf-fortran-4.6.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
 * If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdff.4.6.1_$compiler`
 
 
