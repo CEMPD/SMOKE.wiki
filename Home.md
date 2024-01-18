@@ -207,7 +207,7 @@ PVMLIBS   = # -lpvm3
 source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get same variable $BIN and libraries 
 
 ```
-
+* `cd $MASTERDIR/SMOKE_v5.0`
 * Create `$MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh` with content   
 ```
 #!/bin/csh
@@ -216,8 +216,6 @@ source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get s
 
  mkdir -p $SMK_HOME/$BIN
 
- cd $SMK_HOME/src
-  
 #> Before compiling, update Makeinclude with the following:
 #          point INSTDIR to correct path
 #          point BASEDIR to correct path
@@ -234,14 +232,14 @@ make all # >& $SMK_HOME/LOG.compile.$BIN
 ```
 BASEDIR = ${SMK_HOME}/src
 INCDIR  = ${BASEDIR}/inc
-OBJDIR  = ${SMK_HOME}/${BIN}
+#OBJDIR  = ${SMK_HOME}/${BIN}
 
 IOBASE  = ${IOAPI_HOME}
 IODIR   = ${IOBASE}/ioapi
 IOBIN   = ${IOBASE}/${BIN}
 IOINC   = ${IODIR}/fixed_src
 
-INSTDIR = ${SMK_HOME}/${BIN}
+#INSTDIR = ${SMK_HOME}/${BIN}
 
 ##  Architecture dependent stuff
 
@@ -280,14 +278,14 @@ SMKLIB = -L${OBJDIR} -lsmoke
 ```
 BASEDIR = ${SMK_HOME}/src
 INCDIR  = ${BASEDIR}/inc
-OBJDIR  = ${SMK_HOME}/${BIN}
+#OBJDIR  = ${SMK_HOME}/${BIN}
 
 IOBASE  = ${IOAPI_HOME}
 IODIR   = ${IOBASE}/ioapi
 IOBIN   = ${IOBASE}/${BIN}
 IOINC   = ${IODIR}/fixed_src
 
-INSTDIR = ${SMK_HOME}/${BIN}
+#INSTDIR = ${SMK_HOME}/${BIN}
 
 ##  Architecture dependent stuff
 
