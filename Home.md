@@ -232,14 +232,14 @@ make all # >& $SMK_HOME/LOG.compile.$BIN
 ```
 BASEDIR = ${SMK_HOME}/src
 INCDIR  = ${BASEDIR}/inc
-#OBJDIR  = ${SMK_HOME}/${BIN}
+OBJDIR  = ${SMK_HOME}/${BIN}
 
 IOBASE  = ${IOAPI_HOME}
 IODIR   = ${IOBASE}/ioapi
 IOBIN   = ${IOBASE}/${BIN}
 IOINC   = ${IODIR}/fixed_src
 
-#INSTDIR = ${SMK_HOME}/${BIN}
+INSTDIR = ${SMK_HOME}/${BIN}
 
 ##  Architecture dependent stuff
 
@@ -278,14 +278,14 @@ SMKLIB = -L${OBJDIR} -lsmoke
 ```
 BASEDIR = ${SMK_HOME}/src
 INCDIR  = ${BASEDIR}/inc
-#OBJDIR  = ${SMK_HOME}/${BIN}
+OBJDIR  = ${SMK_HOME}/${BIN}
 
 IOBASE  = ${IOAPI_HOME}
 IODIR   = ${IOBASE}/ioapi
 IOBIN   = ${IOBASE}/${BIN}
 IOINC   = ${IODIR}/fixed_src
 
-#INSTDIR = ${SMK_HOME}/${BIN}
+INSTDIR = ${SMK_HOME}/${BIN}
 
 ##  Architecture dependent stuff
 
