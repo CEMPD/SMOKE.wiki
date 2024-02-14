@@ -137,7 +137,7 @@ VFLAG  = -DVERSION='3.2-nocpl-ncf4'
 
 **NOTE for using Intel Fortran Compiler**
 * Intel® C++ Compiler Classic (icc) is removed in the oneAPI 2024.0 release ([see this link](https://community.intel.com/t5/Intel-Fortran-Compiler/REMOVAL-NOTICE-Intel-C-Compiler-Classic/td-p/1545805)) and therefore will not work for compiling the softwares in this instruction.
-* Modify the $IOAPI_HOME/ioapi/Makeinclude.Linux2_x86_64ifort as follow:
+* Modify the $MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifort as follow:
 ```
 #OMPFLAGS  = -openmp      # for Intel compilers, version 15 or earlier
 #OMPLIBS   = -openmp
@@ -153,7 +153,7 @@ FOPTFLAGS = -O3 -unroll -stack-temps -safe-cray-ptr \
 
 **NOTE for using gfortran compiler**
 * Executable files compiled with gfortran always check for version of glibc on the OS system upon execution, and will crash if there is discrepancy in glibc version the files were compiled with and the one the OS system that they are executed on. This practice makes gfortran-compiled executable files not portable (i.e., files compiled on one system can not be executed on another system). For portability, intel fortran compiler is recommended.
-* Modify the $IOAPI_HOME/ioapi/Makeinclude.Linux2_x86_64 as follow:
+* Modify the $MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64 as follow:
 ```
 AR   = ar
 CC   = gcc
