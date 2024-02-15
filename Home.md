@@ -59,7 +59,7 @@ if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
      setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_gcc
      setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_gcc
      setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_gcc
-     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_gcc
+     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3.1_gcc
      setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz -ldl"
 endif
 if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
@@ -68,7 +68,7 @@ if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' 
      setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_intel
      setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_intel
      setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_intel
-     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3_intel
+     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3.1_intel
      setenv NCFLIBS "-L${NETCDFF}/lib -lnetcdff -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
 endif
 
@@ -717,3 +717,5 @@ endif
 * If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdff.4.6.1_$compiler`
 
 
+_**Addition Information**_
+All software installations under this instruction were tested on Red Hat Enterprise Linux 8 and Ubuntu operation systems with gcc version 9.1.0, 11.2 and intel compiler version 19.4  
