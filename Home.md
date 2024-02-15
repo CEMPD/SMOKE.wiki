@@ -3,7 +3,7 @@
 - Instructions for IOAPI
 - Instructions for SMOKE
 - Required fortran compilers: intel fortran (preferred) or gfortran compilers
-- Required pre-installation packages: netcdf-c and netcdf-fortran, hdf5, zlib, szip.(Skip to ## Installations instructions for required packages ## if they are not pre-installed)
+- Required pre-installation packages: netcdf-c and netcdf-fortran, hdf5, zlib, szip.(Skip to **Installations instructions for required packages** if they are not pre-installed)
 
 The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
@@ -367,7 +367,7 @@ setenv compiler    "$argv[1]"
  setenv HDF5      $AUXILIARY/hdf5.1.14.3_$compiler
  setenv NETCDFF   $AUXILIARY/netcdff.4.6.1_$compiler
  setenv NETCDFC   $AUXILIARY/netcdfc.4.9.2_$compiler
- setenv ZLIB      $AUXILIARY/zlib.1.3_$compiler
+ setenv ZLIB      $AUXILIARY/zlib.1.3.1_$compiler
  setenv SZIP      $AUXILIARY/szip.2.1.1_$compiler
 ```
 
@@ -375,12 +375,12 @@ setenv compiler    "$argv[1]"
 
 ### **ZLIB**
 * Download zlib:   
-`wget -P $MASTERDIR https://www.zlib.net/zlib-1.3.tar.gz`   
+`wget -P $MASTERDIR https://www.zlib.net/zlib-1.3.1.tar.gz`   
 * Decompress the downloaded package   
  `cd $MASTERDIR`   
- `tar -xvzf zlib-1.3.tar.gz`   
- `cd zlib-1.3`   
-* Create `$MASTERDIR/zlib-1.3/compile.csh` with the following content
+ `tar -xvzf zlib-1.3.1.tar.gz`   
+ `cd zlib-1.3.1`   
+* Create `$MASTERDIR/zlib-1.3.1/compile.csh` with the following content
 
 ```
 #!/bin/tcsh
@@ -428,16 +428,16 @@ endif
 
 ```
 
-* `chmod u+x $MASTERDIR/zlib-1.3/compile.csh`
-* Run `$MASTERDIR/zlib-1.3/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
-  `$MASTERDIR/zlib-1.3/compile.sh configure`
+* `chmod u+x $MASTERDIR/zlib-1.3.1/compile.csh`
+* Run `$MASTERDIR/zlib-1.3.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
+  `$MASTERDIR/zlib-1.3.1/compile.sh configure`
 * **NOTE**:  After running `$MASTERDIR/zlib-1.3/compile.csh configure` add `-fPIC` to the end of CFLAGS in Makefile before continue compiling       
-  `$MASTERDIR/zlib-1.3/compile.csh make_clean`     (Optional; recommended when recompiling)   
-  `$MASTERDIR/zlib-1.3/compile.csh make`      
-  `$MASTERDIR/zlib-1.3/compile.csh make_check`     (Optional; recommended when recompiling)    
-  `$MASTERDIR/zlib-1.3/compile.csh make_install`    
+  `$MASTERDIR/zlib-1.3.1/compile.csh make_clean`     (Optional; recommended when recompiling)   
+  `$MASTERDIR/zlib-1.3.1/compile.csh make`      
+  `$MASTERDIR/zlib-1.3.1/compile.csh make_check`     (Optional; recommended when recompiling)    
+  `$MASTERDIR/zlib-1.3.1/compile.csh make_install`    
 
-* If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3_$compiler`
+* If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3.1_$compiler`
 
 ### **SZIP**
 * Download szip   
