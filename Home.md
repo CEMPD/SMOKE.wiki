@@ -2,7 +2,8 @@
 
 - Instructions for IOAPI
 - Instructions for SMOKE
-- Required pre-installation packages: netcdf-c and netcdf-fortran, hdf5, zlib, szip
+- Required fortran compilers: intel fortran (preferred) or gfortran compilers
+- Required pre-installation packages: netcdf-c and netcdf-fortran, hdf5, zlib, szip.(Skip to ## Installations instructions for required packages ## if they are not pre-installed)
 
 The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
