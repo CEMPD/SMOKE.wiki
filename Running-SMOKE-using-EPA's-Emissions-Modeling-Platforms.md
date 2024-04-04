@@ -80,6 +80,10 @@ Topics for this section
 
 [describe format and use of run_settings.txt, sectorlist]
 
+## Helper Scripts
+
+[discuss scripts in the SMOKE/scripts/emf directory, log_analyzer]
+
 ## How-To Guides
 
 ### Running part of a month
@@ -89,3 +93,7 @@ See Section 12 in [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Ai
 ### Running for a different grid
 
 See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016/v1/general_for_running_other_grids.txt)
+
+### Updating the SMOKE executables for a new version
+
+### Customizing emissions reports
