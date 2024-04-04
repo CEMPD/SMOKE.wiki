@@ -1,0 +1,91 @@
+## Introduction
+
+This documentation is intended to help users run SMOKE via EPA's [Emissions Modeling Platforms](https://www.epa.gov/air-emissions-modeling/emissions-modeling-platforms). The [SMOKE User's Manual (v5.0)](https://cmascenter.org/smoke/documentation/5.0/html/) details the individual SMOKE programs including input and output file formats, and program settings. The sections below discuss how the run scripts provided by the modeling platform are structured to run SMOKE and how users might need to modify those run scripts and their settings depending on the modeling being done.
+
+## Overview
+
+EPA releases their own emissions modeling platforms which provide a full set of emissions inventories, other data files, run scripts, and helper tools for running SMOKE. A modeling platform is for a particular base year and may include future years.
+
+Emissions are processed by **sector** which are groupings of emission inventories based on how the emissions are produced. Some examples of sectors include:
+
+|Sector Name|Description|
+|-|-|
+|airports|Aircraft and ground support equipment|
+|livestock|Agricultural livestock|
+|onroad|Vehicles driving on roads|
+|ptegu|Point source electric generating units (EGUs)|
+
+Command-line run scripts are used to
+* Manage running the individual SMOKE programs
+  * Some SMOKE programs only need to be run once per sector, others need to be run multiple times (e.g. Smkmerge is run once per day in the modeling episode)
+  * Make sure dependent programs are run in sequence
+    * Smkinven must be run first
+    * Spcmat, Grdmat, and Temporal depend on Smkinven intermediate files
+    * Smkmerge combines intermediate files from all the prior programs
+* Coordinate inputs and settings across multiple SMOKE programs
+* Ensure consistent naming of intermediate and output files
+
+## Installing a Modeling Platform
+
+For a particular modeling platform, EPA provides the data files and run scripts to download. For example, from the [2020 Emissions Modeling Platform](https://www.epa.gov/air-emissions-modeling/2020-emissions-modeling-platform) page, click [2020 Data Files and Summaries](https://gaftp.epa.gov/Air/emismod/2020/) to go to the download area. Each platform includes a documentation file with details about the platform, requirements, and installation instructions. For 2020, this file is named [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt).
+
+## Directory Structure
+
+Using the 2020 platform as an example, after installation, the INSTALL_DIR contains the following directories:
+
+2020ha2_cb6_20k
+* This directory contains the input inventories and run scripts for the "2020ha2_cb6_20k" case. A case is a way of referring to the inputs and settings used for your modeling scenario. This particular case naming scheme is used in the EPA's emissions modeling platforms.
+
+ge_dat
+* This directory contains general ancillary files including cross-reference files and profiles. This data is not case-specific.
+
+ioapi
+* This directory contains utility programs from the [I/O API library](https://cmascenter.org/ioapi/).
+
+smoke5.0
+* This directory contains the individual SMOKE executable programs (e.g. Smkinven, Grdmat, Spcmat, etc.) and various helper scripts.
+
+### Case-specific directories
+
+[discuss types of files in each sub-directory]
+
+2020ha2_cb6_20k
+* inputs
+* intermed
+* premerged
+* reports
+* scripts
+* smoke_out
+
+## Run Script Structure
+
+Run scripts are located in the case directory (e.g. 2020ha2_cb6_20k/scripts/) and are organized by sector: biogenics, nonpoint, onroad, and point. The "merge" directory contains scripts for merging multiple sectors together.
+
+Topics for this section
+* directory_definitions.csh
+* annual vs. monthly scripts
+* use of onetime and daily scripts for point sectors
+
+## Run Script Variables
+
+[document variables specific to run scripts (not SMOKE program inputs)]
+
+* RUN_MONTHS
+* SPINUP_DURATION
+* SPINUP_MONTH_END
+* L_TYPE
+* M_TYPE
+
+## Helper Files
+
+[describe format and use of run_settings.txt, sectorlist]
+
+## How-To Guides
+
+### Running part of a month
+
+See Section 12 in [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt).
+
+### Running for a different grid
+
+See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016/v1/general_for_running_other_grids.txt)
