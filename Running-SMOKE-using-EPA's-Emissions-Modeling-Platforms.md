@@ -97,3 +97,11 @@ See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016
 ### Updating the SMOKE executables for a new version
 
 ### Customizing emissions reports
+
+## Trouble Shootings
+
+### Error Message "Source: Too many arguments"
+
+(Similar error and solution previously reported on CMAS forum: https://forum.cmascenter.org/t/source-too-many-arguments-while-running-daily-ptnonipm-script-2016v3/4129)
+
+Solution: Check for consistency between the current shell being used in Linux (e.g., tcsh|csh; check by issuing command "echo $SHELL") and the header of emf runscript that is called at the bottom of SMOKE run script (e.g., $RUNSCRIPTS/emf/smk_ar_annual_emf.csh, which has header as #!/bin/tcsh -f; in this case, the script is using tcsh)   
