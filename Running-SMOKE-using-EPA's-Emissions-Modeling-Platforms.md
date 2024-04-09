@@ -63,8 +63,15 @@ Run scripts are located in the case directory (e.g. 2020ha2_cb6_20k/scripts/) an
 
 Topics for this section
 * directory_definitions.csh
+> Specify custom path to SMOKE executables
+By default, SMOKE uses pre-compiled executables under `${PROJECT_ROOT}/smk${smkversion}/Linux2_x86_64ifort` in which variable `smk${smkversion}` is defined by `${ASSIGNS_FILE}` based on setting of ${MODEL_LABEL} in `directory_definitions.csh`
+Every EPA's Emissions Modeling Platform comes with a SMOKE package that includes the pre-compiled executables and other supporting run scripts. These pre-compiled executables were specifically compiled for EPA's cluster system and may or may not be executed on a different system. (See _**Incompatible SMOKE's pre-compiled executables**_ in the **Trouble Shooting** section for more information). In this case, SMOKE's executables must be re-compiled for this system that they are running on (See [SMOKE Installation Instructions](https://github.com/CEMPD/SMOKE/wiki#smoke-installation-instructions) for how-to) 
+The default SMOKE's pre-compiled executables can be overwritten by specifying in the directory_definitions.csh with `setenv SMOKE_LOCATION <custom_SMOKE_path>`
+
+> Specify custom path to IOAPI executables
 * annual vs. monthly scripts
 * use of onetime and daily scripts for point sectors
+* run_settings.txt
 
 ## Run Script Variables
 
@@ -104,4 +111,8 @@ See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016
 
 (Similar error and solution previously reported on CMAS forum: https://forum.cmascenter.org/t/source-too-many-arguments-while-running-daily-ptnonipm-script-2016v3/4129)
 
-Solution: Check for consistency between the current shell being used in Linux (e.g., tcsh|csh; check by issuing command "echo $SHELL") and the header of emf runscript that is called at the bottom of SMOKE run script (e.g., $RUNSCRIPTS/emf/smk_ar_annual_emf.csh, which has header as #!/bin/tcsh -f; in this case, the script is using tcsh)   
+Solution: Check for consistency between the current shell being used in Linux (e.g., tcsh|csh; check by issuing command "echo $SHELL") and the header of emf runscript that is called at the bottom of SMOKE run script (e.g., $RUNSCRIPTS/emf/smk_ar_annual_emf.csh, which has header as #!/bin/tcsh -f; in this case, the script is using tcsh)
+
+### Incompatible SMOKE's pre-compiled executables
+Example of error messages: 
+> `./platform_2020ha2/smoke5.0/Linux2_x86_64ifort/smkinven/error while loading shared libraries: libiomp5.so: cannot open shared object` file: No such file or directory   
