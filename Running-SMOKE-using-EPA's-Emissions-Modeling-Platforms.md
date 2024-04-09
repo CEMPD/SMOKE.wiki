@@ -63,12 +63,12 @@ Run scripts are located in the case directory (e.g. 2020ha2_cb6_20k/scripts/) an
 
 Topics for this section
 * directory_definitions.csh
-> Specify custom path to SMOKE executables  
++ Specify custom path to SMOKE executables  
 By default, SMOKE uses pre-compiled executables under `${PROJECT_ROOT}/smk${smkversion}/Linux2_x86_64ifort` in which variable `smk${smkversion}` is defined by `${ASSIGNS_FILE}` based on setting of ${MODEL_LABEL} in `directory_definitions.csh`
 Every EPA's Emissions Modeling Platform comes with a SMOKE package that includes the pre-compiled executables and other supporting run scripts. These pre-compiled executables were specifically compiled for EPA's cluster system and may or may not be executed on a different system. (See _**Incompatible SMOKE's pre-compiled executables**_ in the **Trouble Shooting** section for more information). In this case, SMOKE's executables must be re-compiled for this system that they are running on (See [SMOKE Installation Instructions](https://github.com/CEMPD/SMOKE/wiki#smoke-installation-instructions) for how-to) 
 The default SMOKE's pre-compiled executables can be overwritten by specifying in the directory_definitions.csh with `setenv SMOKE_LOCATION <custom_SMOKE_path>`
 
-> Specify custom path to IOAPI executables  
++ Specify custom path to IOAPI executables  
 * annual vs. monthly scripts
 * use of onetime and daily scripts for point sectors
 * run_settings.txt
