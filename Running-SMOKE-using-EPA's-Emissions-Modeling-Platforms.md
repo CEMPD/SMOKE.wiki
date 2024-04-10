@@ -115,4 +115,5 @@ Solution: Check for consistency between the current shell being used in Linux (e
 
 ### Incompatible SMOKE's pre-compiled executables
 Example of error messages: 
-> `./platform_2020ha2/smoke5.0/Linux2_x86_64ifort/smkinven/error while loading shared libraries: libiomp5.so: cannot open shared object` file: No such file or directory   
+> `./platform_2020ha2/smoke5.0/Linux2_x86_64ifort/smkinven/error while loading shared libraries: libiomp5.so: cannot open shared object file: No such file or directory`  
+> `Please verify that both the operating system and the processor support Intel(R) X87, CMOV, MMX, FXSAVE, SSE, SSE2, SSE3, SSSE3, SSE4_1, SSE4_2, MOVBE, POPCNT, F16C, AVX, FMA, BMI, LZCNT and AVX2 instructions.`
