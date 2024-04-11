@@ -184,7 +184,7 @@ See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016
 
 ### Customizing emissions reports
 
-## Trouble Shootings
+## Troubleshootings
 
 ### Error Message "Source: Too many arguments"
 
