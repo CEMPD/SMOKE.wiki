@@ -137,7 +137,7 @@ VFLAG  = -DVERSION='3.2-nocpl-ncf4'
 
 
 **NOTE for using Intel Fortran Compiler**
-* Intel® C++ Compiler Classic (icc) is removed in the oneAPI 2024.0 release ([see this link](https://community.intel.com/t5/Intel-Fortran-Compiler/REMOVAL-NOTICE-Intel-C-Compiler-Classic/td-p/1545805)) and therefore will not work for compiling the softwares in this instruction.
+* Intel® C++ Compiler Classic (icc) is removed in the oneAPI 2024.0 release ([see this link](https://community.intel.com/t5/Intel-Fortran-Compiler/REMOVAL-NOTICE-Intel-C-Compiler-Classic/td-p/1545805)). See instructions for using intel oneAPI in the bellow optional sections.
 * Modify the $MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifort as follow:
 ```
 #OMPFLAGS  = -openmp      # for Intel compilers, version 15 or earlier
@@ -732,4 +732,4 @@ One modification needed for compiling IOAPI: add stdlib.h header to $MASTERDIR/i
 
 
 _**Addition Information**_
-All software installations under this instruction were tested on Red Hat Enterprise Linux 8 and Ubuntu operation systems with gcc version 9.1.0, 11.2 and intel compiler version 19.4  
+All software installations under this instruction were tested on Red Hat Enterprise Linux 8 and Ubuntu operation systems with gcc version 9.1.0, 11.2, intel classic compiler version 19.4 and intel OneAPI version 2024.1.0
