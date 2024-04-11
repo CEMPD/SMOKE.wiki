@@ -723,12 +723,12 @@ In all of the instructions above and where intel compiler is applied, replace "i
 
 One modification needed for compiling IOAPI: add stdlib.h header to $MASTERDIR/ioapi-3.2/ioapi/sortic.c so that it would look like:   
 
-`
+```
 #include  <string.h>  
 #include  <stdint.h>  
 #include "parms3.h"  
 #include  <stdlib.h>  
-`
+```
 
 
 
