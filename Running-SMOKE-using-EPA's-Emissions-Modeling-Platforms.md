@@ -88,7 +88,8 @@ The default SMOKE's pre-compiled executables can be overwritten by specifying in
 ## Helper Files
 
 [describe format and use of run_settings.txt, sectorlist]
-### Run settings script [2020ha2_cb6_20k/scripts/run_settings.txt]
+
+### run_settings.txt 
 Example content `2020ha2_cb6_20k/scripts/run_settings.txt`  
 
 ```
@@ -117,11 +118,57 @@ Some other notes of this run_settings.txt are provide therein and are duplicated
       This only comes up when running 3-D emissions.
 ```
 
+Information on which PART number each SMOKE program is tied with is as the below table.
+
+
+Area | Biogenic | Mobile | Point
+-- | -- | -- | --
+PART1 | Smkinven, Spcmat, Grdmat, Cntlmat, Grwinven | Normbeis3, Normbeis4, Metscan | Smkinven, Spcmat, Grdmat, Cntlmat, Grwinven | Smkinven, Spcmat, Grdmat, Cntlmat, Grwinven
+PART2 | Temporal | Tmpbeis3, Tmpbeis4 | Temporal | Temporal
+PART3 |   |   |   | Elevpoint
+PART4 | Smkmerge, Mrggrid, Smk2emis | Mrggrid, Smk2emis | Movesmrg, Mrggrid, Smk2emis | Laypoint, Smkmerge, Mrggrid, Smk2emis
+
+Note: 12 Oct 2021: C.Allen added support to put "all" or "ALL" in place of PART1, PART2, etc so that you don't have to worry about the PARTs
+
+List of SMOKE programs controlled by run_settings.txt: smkinven, spcmat, grdmat, smkreport, elevpoint, temporal, laypoint, smkmerge, mrggrid, smk2emis, emisfac, mbsetup, premobl, cemscan, cntlmat, grwinven, mrgelev, normbeis3, tmpbeis3, m3stat, domain, movesmrg, m3xtract, layalloc, normbeis4, tmpbeis4
+
+**Hint**: Using run_settings.txt could be handy in testing new SMOKE emission model platform. For example, one can configure `run_settings.txt` so that only one SMOKE program run at a time to check for error in input data, or to generic a specific output data. In the below example, only smkreport is set to run to generate inventory reports files for QA/QC purpose without the need to rerun smkinven, grdmat and spcmat (assuming that these programs were successfully executed earlier)
+
+```
+rwc, 12US1, smkinven, all, 0, 0, N
+rwc, 12US1, spcmat, all, 0, 0, N
+rwc, 12US1, grdmat, all, 0, 0, N
+rwc, 12US1, cntlmat, all, 0, 0, N
+rwc, 12US1, temporal, all, 0, 0, N
+rwc, 12US1, smkmerge, all, 0, 0, N
+rwc, 12US1, smkreport, all, 0, 0, Y
+```
 
 
 ## Helper Scripts
 
 [discuss scripts in the SMOKE/scripts/emf directory, log_analyzer]
+
+
+Scripts | Descriptions
+-- | -- 
+platform_2020ha2/smoke5.0/scripts/run/emf_cleanup.csh | 
+platform_2020ha2/smoke5.0/scripts/run/set_months_v4.csh | 
+platform_2020ha2/smoke5.0/scripts/run/timetracker_v2.csh | 
+platform_2020ha2/smoke5.0/scripts/run/combine_data_v6.csh | 
+platform_2020ha2/smoke5.0/scripts/run/smk_run_v9.csh | 
+platform_2020ha2/smoke5.0/scripts/run/qa_run_v10.csh | 
+platform_2020ha2/smoke5.0/scripts/run/m3stat_chk_v6.csh | 
+platform_2020ha2/smoke5.0/scripts/run/set_days_v5.csh | 
+platform_2020ha2/smoke5.0/scripts/log_analyzer/log_analyzer.py | 
+platform_2020ha2/smoke5.0/scripts/log_analyzer/known_messages.txt | 
+platform_2020ha2/smoke5.0/scripts/run/duplicate_check.csh | 
+platform_2020ha2/smoke5.0/scripts/annual_report/annual_report_v2.py | 
+platform_2020ha2/smoke5.0/scripts/run/path_parser.py | 
+
+
+
+
 
 ## How-To Guides
 
