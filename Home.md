@@ -22,7 +22,7 @@ The following instructions presumes all software will be installed under a paren
  
 * Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
 ```
-#!/bin/csh
+#!/bin/tcsh
 
 unsetenv BIN
 
@@ -76,7 +76,7 @@ endif
 
 * Create `$MASTERDIR/ioapi-3.2/compile.ioapi.csh` with the following content
 ```
-#!/bin/csh
+#!/bin/tcsh
 
 # Select either gfortran or intel fortran compiler
 #setenv BIN Linux2_x86_64       # Using gfortran compiler
@@ -199,7 +199,7 @@ PVMLIBS   = # -lpvm3
 `git clone https://github.com/CEMPD/SMOKE.git SMOKE_v5.0` 
 * Create `$MASTERDIR/SMOKE_v5.0/SMOKE_INSTALL.config.csh` with content
 ```
-#!/bin/csh
+#!/bin/tcsh
 
  setenv SMK_HOME $MASTERDIR/SMOKE_v5.0 
 #setenv BIN Linux2_x86_64       # if using gfotran
@@ -211,7 +211,7 @@ source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get s
 * `cd $MASTERDIR/SMOKE_v5.0`
 * Create `$MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh` with content   
 ```
-#!/bin/csh
+#!/bin/tcsh
 
  source ./SMOKE_INSTALL.config.csh
 
@@ -328,7 +328,7 @@ IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS}
 * Create C-shell script `$MASTERDIR/config_support_softwares.csh` with the following content
 
 ```
-#!/bin/csh -f
+#!/bin/tcsh -f
 
 switch ( $#argv )
    case 0:
@@ -715,6 +715,20 @@ endif
 * `chmod u+x $MASTERDIR/netcdf-fortran-4.6.1/compile.csh`
 * Run `$MASTERDIR/netcdf-fortran-4.6.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
 * If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdff.4.6.1_$compiler`
+
+### **OPTIONAL: Intel OneAPI installation and settings**
+Obtain and install [Intel oneAPI Base Toolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit-download.html?operatingsystem=linux&distributions=offline) and [Intel HPC Toolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/hpc-toolkit-download.html?operatingsystem=linux&distributions=offline) following instructions provided by Intel (Offline Installer is recommended)
+
+In all of the instructions above and where intel compiler is applied, replace "icc" with "icx" and "icpc" with "icpx" (As of Intel HPC Toolkit 2024.1.0, classic fortran compiler "ifort" is still supported but it will be replaced by "ifx" in future versions).
+
+One modification needed for compiling IOAPI: add stdlib.h header to $MASTERDIR/ioapi-3.2/ioapi/sortic.c so that it would look like:
+`
+#include  <string.h>
+#include  <stdint.h>
+#include "parms3.h"
+#include  <stdlib.h>
+`
+
 
 
 _**Addition Information**_
