@@ -2,6 +2,8 @@
 
 This documentation is intended to help users run SMOKE via EPA's [Emissions Modeling Platforms](https://www.epa.gov/air-emissions-modeling/emissions-modeling-platforms). The [SMOKE User's Manual (v5.0)](https://cmascenter.org/smoke/documentation/5.0/html/) details the individual SMOKE programs including input and output file formats, and program settings. The sections below discuss how the run scripts provided by the modeling platform are structured to run SMOKE and how users might need to modify those run scripts and their settings depending on the modeling being done.
 
+(This document is still being developed and incomplete at this time)
+
 ## Overview
 
 EPA releases their own emissions modeling platforms which provide a full set of emissions inventories, other data files, run scripts, and helper tools for running SMOKE. A modeling platform is for a particular base year and may include future years.
@@ -86,6 +88,36 @@ The default SMOKE's pre-compiled executables can be overwritten by specifying in
 ## Helper Files
 
 [describe format and use of run_settings.txt, sectorlist]
+### Run settings script [2020ha2_cb6_20k/scripts/run_settings.txt]
+Example content `2020ha2_cb6_20k/scripts/run_settings.txt`  
+
+```
+# Sector, Grid, Environment Variable Name, Part, Start Date, End Date, Value
+beis4,12US1,normbeis4,PART1,0,0,N
+```
+
+In the above example, `run_settings.txt` instructs SMOKE to not run (Value = "N") program `normbeis4` (PART1) for sector `beis4` of grid-ID `12US1`. The 2020ha2_cb6_20k platform comes with intermediate output from `normbeis4` (under 2020ha2_cb6_20k/intermed/beis4/beis_norm_emis_12US1_2020ha2_cb6_20k.ncf) and therefore there's no need to run this program again.
+
+Some other notes of this run_settings.txt are provide therein and are duplicated in the bellow:  
+
+```
+   1) Temporal runs all days for each month in a single instance, so you
+      cannot use run_settings.txt to turn off only certain days in a month for
+      Temporal. It's all or nothing, and is determined by whether the first
+      representative day of the month is Y or N.
+      Smkmerge/Movesmrg/Mrggrid can be turned off for individual days.
+   2) Entries do not need to be here for a "Yes", since the defaults in the
+      main run script are assumed to be "Yes".  However, including "Y" entries
+      will not hurt anything (except for Temporal, see #4).
+   3) Sector-specific "Y" entries will override Sector = "all" "N" entries
+      for the same grid, program, part, and date range.
+   4) The bug where explicit Temporal=Y settings result in the Temporal outputs
+      being deleted as soon as they are created has been FIXED (as of 11/12/20).
+   5) The domain totals program ("domain") doesn't work for files larger than 2 GB.
+      This only comes up when running 3-D emissions.
+```
+
+
 
 ## Helper Scripts
 
