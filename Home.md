@@ -721,12 +721,13 @@ Obtain and install [Intel oneAPI Base Toolkit](https://www.intel.com/content/www
 
 In all of the instructions above and where intel compiler is applied, replace "icc" with "icx" and "icpc" with "icpx" (As of Intel HPC Toolkit 2024.1.0, classic fortran compiler "ifort" is still supported but it will be replaced by "ifx" in future versions).
 
-One modification needed for compiling IOAPI: add stdlib.h header to $MASTERDIR/ioapi-3.2/ioapi/sortic.c so that it would look like:
+One modification needed for compiling IOAPI: add stdlib.h header to $MASTERDIR/ioapi-3.2/ioapi/sortic.c so that it would look like:   
+
 `
-#include  <string.h>
-#include  <stdint.h>
-#include "parms3.h"
-#include  <stdlib.h>
+#include  <string.h>  
+#include  <stdint.h>  
+#include "parms3.h"  
+#include  <stdlib.h>  
 `
 
 
