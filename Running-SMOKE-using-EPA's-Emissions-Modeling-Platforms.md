@@ -130,7 +130,7 @@ PART4 | Smkmerge, Mrggrid, Smk2emis | Mrggrid, Smk2emis | Movesmrg, Mrggrid,
 
 Note: 12 Oct 2021: C.Allen added support to put "all" or "ALL" in place of PART1, PART2, etc so that you don't have to worry about the PARTs
 
-List of SMOKE programs controlled by run_settings.txt: smkinven, spcmat, grdmat, smkreport, elevpoint, temporal, laypoint, smkmerge, mrggrid, smk2emis, emisfac, mbsetup, premobl, cemscan, cntlmat, grwinven, mrgelev, normbeis3, tmpbeis3, m3stat, domain, movesmrg, m3xtract, layalloc, normbeis4, tmpbeis4
+List of SMOKE programs controlled by run_settings.txt: `smkinven`, `spcmat`, `grdmat`, `smkreport`, `elevpoint`, `temporal`, `laypoint`, `smkmerge`, `mrggrid`, `smk2emis`, `emisfac`, `mbsetup`, `premobl`, `cemscan`, `cntlmat`, `grwinven`, `mrgelev`, `normbeis3`, `tmpbeis3`, `m3stat`, `domain`, `movesmrg`, `m3xtract`, `layalloc`, `normbeis4`, `tmpbeis4`
 
 **Hint**: Using run_settings.txt could be handy in testing new SMOKE emission model platform. For example, one can configure `run_settings.txt` so that only one SMOKE program run at a time to check for error in input data, or to generic a specific output data. In the below example, only smkreport is set to run to generate inventory reports files for QA/QC purpose without the need to rerun smkinven, grdmat and spcmat (assuming that these programs were successfully executed earlier)
 
