@@ -108,33 +108,28 @@ Topics for this section
 [describe format and use of run_settings.txt, sectorlist]
 
 ### run_settings.txt 
-Example content `2020ha2_cb6_20k/scripts/run_settings.txt`  
 
-```
-# Sector, Grid, Environment Variable Name, Part, Start Date, End Date, Value
-beis4,12US1,normbeis4,PART1,0,0,N
-```
+Descriptions of run_settings.txt are as follow:
 
-In the above example, `run_settings.txt` instructs SMOKE to not run (Value = "N") program `normbeis4` (PART1) for sector `beis4` of grid-ID `12US1`. The 2020ha2_cb6_20k platform comes with intermediate output from `normbeis4` (under 2020ha2_cb6_20k/intermed/beis4/beis_norm_emis_12US1_2020ha2_cb6_20k.ncf) and therefore there's no need to run this program again.
+Column | Description
+-- | -- 
+Sector | Sector abbreviation or "all" (e.g., SECTOR in SMOKE run script)
+Grid | Grid abbreviation (e.g., GRID in `ASSIGN_FILE` or in SMOKE run script)
+Environment Variable Name | Lowercase name of SMOKE program (e.g., smkinven, spcmat, smkmerge)
+Part | Part number cooresponding to the RUN_PART* settings in the SMOKE scripts
+Start Date | Start date or 0 for programs not affected by dates in the scripts
+End Date | End date or 0 for programs not affected by dates in the scripts
+Value | Control - set to Y to run program and N to not run program.
 
-Some other notes of this run_settings.txt are provide therein and are duplicated in the bellow:  
-
-```
-   1) Temporal runs all days for each month in a single instance, so you
-      cannot use run_settings.txt to turn off only certain days in a month for
-      Temporal. It's all or nothing, and is determined by whether the first
-      representative day of the month is Y or N.
-      Smkmerge/Movesmrg/Mrggrid can be turned off for individual days.
-   2) Entries do not need to be here for a "Yes", since the defaults in the
-      main run script are assumed to be "Yes".  However, including "Y" entries
-      will not hurt anything (except for Temporal, see #4).
-   3) Sector-specific "Y" entries will override Sector = "all" "N" entries
-      for the same grid, program, part, and date range.
-   4) The bug where explicit Temporal=Y settings result in the Temporal outputs
-      being deleted as soon as they are created has been FIXED (as of 11/12/20).
-   5) The domain totals program ("domain") doesn't work for files larger than 2 GB.
-      This only comes up when running 3-D emissions.
-```
+* For 'Sector' column, sector-specific entries will override "all" entries.
+* All rows not matching script arguments <sector>, <grid>, <partnum>, and <juldate> will be ignored for a given call to the script.
+* If either columns 'Start Date' or 'End Date' are set to 0, both will be ignored.
+* Lowercase values in column 'Value' are automatically converted to uppercase.
+* Full-line comments can use a # sign in the first character of the line.
+* End-of-line comments can use a ! sign before the comment
+* `run_settings.txt` should contain no blank lines unless a comment character is provided
+* A sector does not need to have its entries in run_settings.txt and "Y" in 'Value' column to have its SMOKE program processed since the defaults assumed to be "Y" for all SMOKE programs and all sectors.  However, including "Y" entries will not hurt anything.
+* Sector-specific "Y" entries will override Sector = "all" "N" entries for the same grid, program, part, and date range.
 
 Information on which PART number each SMOKE program is tied with is as the below table.
 
@@ -149,6 +144,17 @@ PART4 | Smkmerge, Mrggrid, Smk2emis | Mrggrid, Smk2emis | Movesmrg, Mrggrid,
 **NOTE**: As of EMP 2018v2 (SMOKE v4.8.1), run_settings.txt was made to support "all" or "ALL" in place of PART1, PART2, etc.
 
 List of SMOKE programs controlled by run_settings.txt: `smkinven`, `spcmat`, `grdmat`, `smkreport`, `elevpoint`, `temporal`, `laypoint`, `smkmerge`, `mrggrid`, `smk2emis`, `emisfac`, `mbsetup`, `premobl`, `cemscan`, `cntlmat`, `grwinven`, `mrgelev`, `normbeis3`, `tmpbeis3`, `m3stat`, `domain`, `movesmrg`, `m3xtract`, `layalloc`, `normbeis4`, `tmpbeis4`
+
+
+Example content `2020ha2_cb6_20k/scripts/run_settings.txt`  
+
+```
+# Sector, Grid, Environment Variable Name, Part, Start Date, End Date, Value
+beis4,12US1,normbeis4,PART1,0,0,N
+```
+
+In the above example, `run_settings.txt` instructs SMOKE to not run (Value = "N") program `normbeis4` (PART1) for sector `beis4` of grid-ID `12US1`. The 2020ha2_cb6_20k platform comes with intermediate output from `normbeis4` (under 2020ha2_cb6_20k/intermed/beis4/beis_norm_emis_12US1_2020ha2_cb6_20k.ncf) and therefore there's no need to run this program again.
+
 
 **Hint**: Using run_settings.txt could be handy in testing new SMOKE emission model platform. For example, one can configure `run_settings.txt` so that only one SMOKE program run at a time to check for error in input data, or to generic a specific output data. In the below example, only smkreport is set to run to generate inventory reports files for QA/QC purpose without the need to rerun smkinven, grdmat and spcmat (assuming that these programs were successfully executed earlier)
 
