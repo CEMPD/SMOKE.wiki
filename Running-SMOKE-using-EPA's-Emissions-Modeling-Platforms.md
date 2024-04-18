@@ -146,7 +146,7 @@ PART2 | Temporal | Tmpbeis3, Tmpbeis4 | Temporal | Temporal
 PART3 |   |   |   | Elevpoint
 PART4 | Smkmerge, Mrggrid, Smk2emis | Mrggrid, Smk2emis | Movesmrg, Mrggrid, Smk2emis | Laypoint, Smkmerge, Mrggrid, Smk2emis
 
-Note: 12 Oct 2021: C.Allen added support to put "all" or "ALL" in place of PART1, PART2, etc so that you don't have to worry about the PARTs
+**NOTE**: As of EMP 2018v2 (SMOKE v4.8.1), run_settings.txt was made to support "all" or "ALL" in place of PART1, PART2, etc.
 
 List of SMOKE programs controlled by run_settings.txt: `smkinven`, `spcmat`, `grdmat`, `smkreport`, `elevpoint`, `temporal`, `laypoint`, `smkmerge`, `mrggrid`, `smk2emis`, `emisfac`, `mbsetup`, `premobl`, `cemscan`, `cntlmat`, `grwinven`, `mrgelev`, `normbeis3`, `tmpbeis3`, `m3stat`, `domain`, `movesmrg`, `m3xtract`, `layalloc`, `normbeis4`, `tmpbeis4`
 
