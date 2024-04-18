@@ -176,20 +176,17 @@ rwc, 12US1, smkreport, all, 0, 0, Y
 Scripts | Descriptions
 -- | -- 
 platform_2020ha2/smoke5.0/scripts/run/emf_cleanup.csh | Check for all needed environment variables. If any aren't available, print a warning message and abort
-platform_2020ha2/smoke5.0/scripts/run/set_months_v4.csh | Sets the months needed for a given script run and
-# determines which months have spinup
+platform_2020ha2/smoke5.0/scripts/run/set_months_v4.csh | Sets the months needed for a given script run and determines which months have spinup
 platform_2020ha2/smoke5.0/scripts/run/timetracker_v2.csh | Put date/time information about SMOKE to a file
 platform_2020ha2/smoke5.0/scripts/run/combine_data_v6.csh | Creates .lst files for inventory or concatenates datasets into a single dataset
 platform_2020ha2/smoke5.0/scripts/run/smk_run_v9.csh | Runs the SMOKE processors
 platform_2020ha2/smoke5.0/scripts/run/qa_run_v10.csh | Runs the SMOKE QA processors
 platform_2020ha2/smoke5.0/scripts/run/m3stat_chk_v6.csh | Runs m3stat on SMKMERGE output to check for NaN and negative values
 platform_2020ha2/smoke5.0/scripts/run/set_days_v5.csh | Sets the dates needed for a given script run and stores these days info
-platform_2020ha2/smoke5.0/scripts/log_analyzer/log_analyzer.py | Parses and characterizes warnings and error messages from the SMOKE
-logs
+platform_2020ha2/smoke5.0/scripts/log_analyzer/log_analyzer.py | Parses and characterizes warnings and error messages from the SMOKE logs
 platform_2020ha2/smoke5.0/scripts/log_analyzer/known_messages.txt | List of known error and warning messages in SMOKE log files
 platform_2020ha2/smoke5.0/scripts/run/duplicate_check.csh | Checks a speciation, gridding, and temporal cross-reference file for duplicates
-platform_2020ha2/smoke5.0/scripts/annual_report/annual_report_v2.py | Takes smkmerge state/province summaries and aggregates
-over them to create an annual report
+platform_2020ha2/smoke5.0/scripts/annual_report/annual_report_v2.py | Takes smkmerge state/province summaries and aggregates over them to create an annual report
 platform_2020ha2/smoke5.0/scripts/run/path_parser.py | Takes the path to a file and parses out the directory
 
 
