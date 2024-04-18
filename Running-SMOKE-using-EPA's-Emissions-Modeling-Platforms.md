@@ -6,7 +6,7 @@ This documentation is intended to help users run SMOKE via EPA's [Emissions Mode
 
 ## Overview
 
-EPA releases their own emissions modeling platforms which provide a full set of emissions inventories, other data files, run scripts, and helper tools for running SMOKE. A modeling platform is for a particular base year and may include future years.
+EPA releases their own Emissions Modeling Platforms (EMP) which provide a full set of emissions inventories, other data files, run scripts, and helper tools for running SMOKE. A modeling platform is for a particular base year and may include future years.
 
 Emissions are processed by **sector** which are groupings of emission inventories based on how the emissions are produced. Some examples of sectors include:
 
@@ -27,13 +27,21 @@ Command-line run scripts are used to
 * Coordinate inputs and settings across multiple SMOKE programs
 * Ensure consistent naming of intermediate and output files
 
-## Installing a Modeling Platform
+## System Requirements
+* Linux OS system (e.g., Ubuntu, CentOS, Fedora)
+* The run scripts included in EPA's EMP use C-shell, referenced at the top of all scripts as: "#/bin/csh". If /bin/csh is not available on your system, but /bin/tcsh is, you may need to either edit all run scripts to say /bin/tcsh at
+the top, or create a softlink in which /bin/csh -> /bin/tcsh
+* Python version 3.0 or later, along with select python libraries. Many of the helper scripts included in EMP package use python. The python scripts within this package reference '#!/usr/bin/env python' and may need to be changed for a new computing platform.
+All of the scripts have been updated for Python 3.5 to match the configuration on EPA's cluster. Using Python 2.7 requires the "future" modules. In most cases that can be done by running: `sudo pip install future`.
+* (Optional) SMOKE and IOAPI executables: EPA's EMP is provided with pre-compiled version of SMOKE and IOAPI (SMOKE v5.0 and IOAPI v3.2 as for EMP 2020). These pre-compiled executables were specifically compiled for EPA's cluster system and may or may not be executed on a different system. (See _**Incompatible SMOKE's pre-compiled executables**_ in the **Trouble Shooting** section for more information). In this case, SMOKE's executables must be re-compiled for this system that they are running on (See [SMOKE Installation Instructions](https://github.com/CEMPD/SMOKE/wiki#smoke-installation-instructions) for how-to).
 
-For a particular modeling platform, EPA provides the data files and run scripts to download. For example, from the [2020 Emissions Modeling Platform](https://www.epa.gov/air-emissions-modeling/2020-emissions-modeling-platform) page, click [2020 Data Files and Summaries](https://gaftp.epa.gov/Air/emismod/2020/) to go to the download area. Each platform includes a documentation file with details about the platform, requirements, and installation instructions. For 2020, this file is named [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt).
+## Installing a Emission Modeling Platform
+
+For a particular EMP, EPA provides the data files and run scripts to download. This documentation uses EMP 2020 as illustrative example. From the [2020 Emissions Modeling Platform](https://www.epa.gov/air-emissions-modeling/2020-emissions-modeling-platform) page, click [2020 Data Files and Summaries](https://gaftp.epa.gov/Air/emismod/2020/) to go to the download area. Each platform includes a documentation file with details about the platform, requirements, and installation instructions. For 2020, this file is named [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt).
 
 ## Directory Structure
 
-Using the 2020 platform as an example, after installation, the INSTALL_DIR contains the following directories:
+Using the 2020 EMP as an example, after installation, the INSTALL_DIR contains the following directories:
 
 2020ha2_cb6_20k
 * This directory contains the input inventories and run scripts for the "2020ha2_cb6_20k" case. A case is a way of referring to the inputs and settings used for your modeling scenario. This particular case naming scheme is used in the EPA's emissions modeling platforms.
@@ -59,6 +67,16 @@ smoke5.0
 * scripts
 * smoke_out
 
+## Obtaining meteorology input files
+Meteorology input files that had been processed by the [Meteorology-Chemistry Interface Processor (MCIP)](https://github.com/USEPA/CMAQ/tree/main/PREP/mcip) are required for processing emissions from several sectors including biomass, mobile, residential wood combustion, and 3-d point sources. MCIP files are provided separately on [CMAS Data Warehouse](https://registry.opendata.aws/cmas-data-warehouse/) for various CMAQ modeling platform. The MCIP files for modeling year are provided in the [CMAQ 2020 modeling platform](https://2020platform.s3.amazonaws.com/index.html#2020platform/12US1/mcip_for_beis4/)
+
+NOTE: The inventory year is not necessarily must be same as modeling year (e.g., EMP 2020 can be processed to model air quality in 2023 using MCIP files for 2023)
+
+## Customize directory_definitions.csh for new system
+In the following are list of variables of which value need to be changed in order to run EPA's EMP on a new system
+* `INSTALL_DIR`: Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke, ioapi
+* MET_ROOT: Location of  
+
 ## Run Script Structure
 
 Run scripts are located in the case directory (e.g. 2020ha2_cb6_20k/scripts/) and are organized by sector: biogenics, nonpoint, onroad, and point. The "merge" directory contains scripts for merging multiple sectors together.
@@ -67,7 +85,7 @@ Topics for this section
 * directory_definitions.csh
 + Specify custom path to SMOKE executables  
 By default, SMOKE uses pre-compiled executables under `${PROJECT_ROOT}/smk${smkversion}/Linux2_x86_64ifort` in which variable `smk${smkversion}` is defined by `${ASSIGNS_FILE}` based on setting of ${MODEL_LABEL} in `directory_definitions.csh`
-Every EPA's Emissions Modeling Platform comes with a SMOKE package that includes the pre-compiled executables and other supporting run scripts. These pre-compiled executables were specifically compiled for EPA's cluster system and may or may not be executed on a different system. (See _**Incompatible SMOKE's pre-compiled executables**_ in the **Trouble Shooting** section for more information). In this case, SMOKE's executables must be re-compiled for this system that they are running on (See [SMOKE Installation Instructions](https://github.com/CEMPD/SMOKE/wiki#smoke-installation-instructions) for how-to) 
+Every EPA's Emissions Modeling Platform comes with a SMOKE package that includes the pre-compiled executables and other supporting run scripts. 
 The default SMOKE's pre-compiled executables can be overwritten by specifying in the directory_definitions.csh with `setenv SMOKE_LOCATION <custom_SMOKE_path>`
 
 + Specify custom path to IOAPI executables  
