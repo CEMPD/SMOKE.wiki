@@ -88,12 +88,7 @@ In the following are list of variables of which value need to be changed in orde
 
 Run scripts are located in the case directory (e.g. 2020ha2_cb6_20k/scripts/) and are organized by sector: biogenics, nonpoint, onroad, and point. The "merge" directory contains scripts for merging multiple sectors together.
 
-Topics for this section
-* directory_definitions.csh
-+ Specify custom path to SMOKE executables  
-
-
-+ Specify custom path to IOAPI executables  
+Topics for this section 
 * annual vs. monthly scripts
 * use of onetime and daily scripts for point sectors
 * run_settings.txt
