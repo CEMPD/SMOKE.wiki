@@ -40,7 +40,7 @@ All of the scripts have been updated for Python 3.5 to match the configuration o
 For a particular EMP, EPA provides the data files and run scripts to download. This documentation uses EMP 2020 as illustrative example. From the [2020 Emissions Modeling Platform](https://www.epa.gov/air-emissions-modeling/2020-emissions-modeling-platform) page, click [2020 Data Files and Summaries](https://gaftp.epa.gov/Air/emismod/2020/) to go to the download area. Each platform includes a documentation file with details about the platform, requirements, and installation instructions. For 2020, this file is named [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt).
 
 ## Obtaining meteorology input files
-Meteorology input files that had been processed by the [Meteorology-Chemistry Interface Processor (MCIP)](https://github.com/USEPA/CMAQ/tree/main/PREP/mcip) are required for processing emissions from several sectors including biomass, mobile, residential wood combustion, and 3-d point sources. MCIP files are provided separately on [CMAS Data Warehouse](https://registry.opendata.aws/cmas-data-warehouse/) for various CMAQ modeling platform. The MCIP files for modeling year are provided in the [CMAQ 2020 modeling platform](https://2020platform.s3.amazonaws.com/index.html#2020platform/12US1/mcip_for_beis4/)
+Meteorology input files that had been processed by the [Meteorology-Chemistry Interface Processor (MCIP)](https://github.com/USEPA/CMAQ/tree/main/PREP/mcip) are required for processing emissions from several sectors including biogenics (beis4), onroad, onroad_ca_adj, dust (afdust/canada_afdust/canada_ptdust), and point sources if Laypoint program is used to calculate plume rise. MCIP data is not included in the package but provided separately on [CMAS Data Warehouse](https://registry.opendata.aws/cmas-data-warehouse/) for various CMAQ modeling platform. The MCIP files for modeling year are provided in the [CMAQ 2020 modeling platform](https://2020platform.s3.amazonaws.com/index.html#2020platform/12US1/mcip_for_beis4/)
 
 NOTE: The inventory year is not necessarily must be same as modeling year (e.g., EMP 2020 can be processed to model air quality in 2023 using MCIP files for 2023). See notes on **Customizing directory_definitions.csh for new system** for settings that might need to be made for SMOKE to find and read meteorology input files.
 
@@ -48,39 +48,40 @@ NOTE: The inventory year is not necessarily must be same as modeling year (e.g.,
 
 Using the 2020 EMP as an example, after installation, the INSTALL_DIR contains the following directories:
 
-2020ha2_cb6_20k
+_**`2020ha2_cb6_20k`**_
 * This directory contains the input inventories and run scripts for the "2020ha2_cb6_20k" case. A case is a way of referring to the inputs and settings used for your modeling scenario. This particular case naming scheme is used in the EPA's emissions modeling platforms.
 
-ge_dat
-* This directory contains general ancillary files including cross-reference files and profiles. This data is not case-specific.
+_**`ge_dat`**_
+* This directory contains general ancillary files including those related to speciation, spatial allocation (gridding),
+  temporalization profiles and profile cross-reference files. This data is not case-specific.
 
-ioapi
+_**`ioapi`**_
 * This directory contains utility programs from the [I/O API library](https://cmascenter.org/ioapi/).
 
-smoke5.0
+**_`smoke5.0`_**
 * This directory contains the individual SMOKE executable programs (e.g. Smkinven, Grdmat, Spcmat, etc.) and various helper scripts.
 
 ### Case-specific directories
 
 [discuss types of files in each sub-directory]
 
-2020ha2_cb6_20k
-* inputs
-* intermed
-* premerged
-* reports
-* scripts
-* smoke_out
+**2020ha2_cb6_20k**
+* _inputs_: contains emission inventories for the year 2020 including national CEMS emissions, nonroad inventories and onroad activity data, and point and nonpoint inventories
+* _intermed_
+* _premerged_
+* _reports_
+* _scripts_
+* _smoke_out_
 
 ## Customizing directory_definitions.csh for new system
 In the following are list of variables of which value need to be changed in order to run EPA's EMP or adapting EMP for a new modeling study on a new system
-* `**INSTALL_DIR**`: Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke5.0, ioapi
-* `**MET_ROOT**`: Location of MCIP input files (also see note on `ASSIGNS_FILE`)
-* `**CASE**`: Specifies top-level directory where SMOKE input and output files located in. If replicating EPA's EMP, value of `CASE` should not be changed (e.g., "2020ha2_cb6_20k").
-* `**REGION_IOAPI_GRIDNAME**`: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed (e.g., "12US1_459X299"). 
-* (Optional) `**SMOKE_LOCATION**`: By default, SMOKE uses pre-compiled executables under `INSTALL_DIR/smk${smkversion}/Linux2_x86_64ifort` in which variable `smk${smkversion}` is defined by `ASSIGNS_FILE` based on setting of ${MODEL_LABEL} in `directory_definitions.csh`. Specifying `SMOKE_LOCATION` to use a customized SMOKE executable on the current system.
-* (Optional) `**IOAPI_LOCATION**`: By default, SMOKE uses pre-compiled IOAPI executables under `INSTALL_DIR/ioapi`. Specifying `IOAPI_LOCATION` to use a customized IOAPI executable on the current system.
-* `**ASSIGNS_FILE**`: Path to ASSIGNS_FILE should not be changed. However, certain modifications may need to be made to `ASSIGNS_FILE` for SMOKE to recognize MCIP input files. Generally speaking, the `ASSIGNS_FILE` utilizes Linux command to infer filename of MCIP input files from the episode date, but the inferred file naming may not match the input files (e.g., `GRIDCRO2D.12US1.35L.YYYYMMDD.nc` vs `GRIDCRO2D.12US1.35L.YYMMDD.ncf`)
+* **`INSTALL_DIR`**: Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke5.0, ioapi
+* **`MET_ROOT`**: Location of MCIP input files (also see note on `ASSIGNS_FILE`)
+* **`CASE`**: Specifies top-level directory where SMOKE input and output files located in. If replicating EPA's EMP, value of `CASE` should not be changed (e.g., "2020ha2_cb6_20k").
+* **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed (e.g., "12US1_459X299"). 
+* (Optional) **`SMOKE_LOCATION`**: By default, SMOKE uses pre-compiled executables under `INSTALL_DIR/smk${smkversion}/Linux2_x86_64ifort` in which variable `smk${smkversion}` is defined by `ASSIGNS_FILE` based on setting of ${MODEL_LABEL} in `directory_definitions.csh`. Specifying `SMOKE_LOCATION` to use a customized SMOKE executable on the current system.
+* (Optional) **`IOAPI_LOCATION`**: By default, SMOKE uses pre-compiled IOAPI executables under `INSTALL_DIR/ioapi`. Specifying `IOAPI_LOCATION` to use a customized IOAPI executable on the current system.
+* **`ASSIGNS_FILE`**: Path to ASSIGNS_FILE should not be changed. However, certain modifications may need to be made to `ASSIGNS_FILE` for SMOKE to recognize MCIP input files. Generally speaking, the `ASSIGNS_FILE` utilizes Linux command to infer filename of MCIP input files from the episode date, but the inferred file naming may not match the input files (e.g., `GRIDCRO2D.12US1.35L.YYYYMMDD.nc` vs `GRIDCRO2D.12US1.35L.YYMMDD.ncf`)
 * Settings of `EMF`* variables are not relevant on non-EPA system and could be ignored 
 
 
@@ -97,8 +98,8 @@ Topics for this section
 
 [document variables specific to run scripts (not SMOKE program inputs)]
 
-* RUN_MONTHS
-* SPINUP_DURATION
+* `**RUN_MONTHS**`: Specifies the months that SMOKE will process emission for. If an entire calendar year is to be processed for, a list of number from 1 to 12 should be listed. By default the EMP is set up to process emissions for the full month but it could be configured to process emissions for only part of the month (See Section 12 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt))
+* `**SPINUP_DURATION**`: Specifies number of spin up days preceding the months specified in `RUN_MONTHS` that emissions will be processed for. More information in Section 11 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)
 * SPINUP_MONTH_END
 * L_TYPE
 * M_TYPE
@@ -176,19 +177,19 @@ rwc, 12US1, smkreport, all, 0, 0, Y
 
 Scripts | Descriptions
 -- | -- 
-platform_2020ha2/smoke5.0/scripts/run/emf_cleanup.csh | Check for all needed environment variables. If any aren't available, print a warning message and abort
-platform_2020ha2/smoke5.0/scripts/run/set_months_v4.csh | Sets the months needed for a given script run and determines which months have spinup
-platform_2020ha2/smoke5.0/scripts/run/timetracker_v2.csh | Put date/time information about SMOKE to a file
-platform_2020ha2/smoke5.0/scripts/run/combine_data_v6.csh | Creates .lst files for inventory or concatenates datasets into a single dataset
-platform_2020ha2/smoke5.0/scripts/run/smk_run_v9.csh | Runs the SMOKE processors
-platform_2020ha2/smoke5.0/scripts/run/qa_run_v10.csh | Runs the SMOKE QA processors
-platform_2020ha2/smoke5.0/scripts/run/m3stat_chk_v6.csh | Runs m3stat on SMKMERGE output to check for NaN and negative values
-platform_2020ha2/smoke5.0/scripts/run/set_days_v5.csh | Sets the dates needed for a given script run and stores these days info
-platform_2020ha2/smoke5.0/scripts/log_analyzer/log_analyzer.py | Parses and characterizes warnings and error messages from the SMOKE logs
-platform_2020ha2/smoke5.0/scripts/log_analyzer/known_messages.txt | List of known error and warning messages in SMOKE log files
-platform_2020ha2/smoke5.0/scripts/run/duplicate_check.csh | Checks a speciation, gridding, and temporal cross-reference file for duplicates
-platform_2020ha2/smoke5.0/scripts/annual_report/annual_report_v2.py | Takes smkmerge state/province summaries and aggregates over them to create an annual report
-platform_2020ha2/smoke5.0/scripts/run/path_parser.py | Takes the path to a file and parses out the directory
+smoke5.0/scripts/run/emf_cleanup.csh | Check for all needed environment variables. If any aren't available, print a warning message and abort
+smoke5.0/scripts/run/set_months_v4.csh | Sets the months needed for a given script run and determines which months have spinup
+smoke5.0/scripts/run/timetracker_v2.csh | Put date/time information about SMOKE to a file
+smoke5.0/scripts/run/combine_data_v6.csh | Creates .lst files for inventory or concatenates datasets into a single dataset
+smoke5.0/scripts/run/smk_run_v9.csh | Runs the SMOKE processors
+smoke5.0/scripts/run/qa_run_v10.csh | Runs the SMOKE QA processors
+smoke5.0/scripts/run/m3stat_chk_v6.csh | Runs m3stat on SMKMERGE output to check for NaN and negative values
+smoke5.0/scripts/run/set_days_v5.csh | Sets the dates needed for a given script run and stores these days info
+smoke5.0/scripts/log_analyzer/log_analyzer.py | Parses and characterizes warnings and error messages from the SMOKE logs (More details in section 9 of [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)) 
+smoke5.0/scripts/log_analyzer/known_messages.txt | List of known error and warning messages in SMOKE log files (More details in section 9 of [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt))
+smoke5.0/scripts/run/duplicate_check.csh | Checks a speciation, gridding, and temporal cross-reference file for duplicates
+smoke5.0/scripts/annual_report/annual_report_v2.py | Takes smkmerge state/province summaries and aggregates over them to create an annual report
+smoke5.0/scripts/run/path_parser.py | Takes the path to a file and parses out the directory
 
 
 
@@ -206,20 +207,21 @@ See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016
 
 ### Customizing emissions reports
 
+
 ## Troubleshootings
 
-#### **Error Message "Source: Too many arguments"**
+**1. Error Message "Source: Too many arguments"**
 
 (Similar error and solution previously reported on CMAS forum: https://forum.cmascenter.org/t/source-too-many-arguments-while-running-daily-ptnonipm-script-2016v3/4129)
 
-**Solution**: Check for consistency between the current shell being used in Linux (e.g., tcsh|csh; check by issuing command "echo $SHELL") and the header of emf runscript that is called at the bottom of SMOKE run script (e.g., $RUNSCRIPTS/emf/smk_ar_annual_emf.csh, which has header as #!/bin/tcsh -f; in this case, the script is using tcsh)
+**_Solution_**: Check for consistency between the current shell being used in Linux (e.g., tcsh|csh; check by issuing command "echo $SHELL") and the header of emf runscript that is called at the bottom of SMOKE run script (e.g., $RUNSCRIPTS/emf/smk_ar_annual_emf.csh, which has header as #!/bin/tcsh -f; in this case, the script is using tcsh)
 
-#### **Incompatible SMOKE's pre-compiled executables**
+#### **2. Incompatible SMOKE's pre-compiled executables**
 Examples of error messages: 
 
 > `./platform_2020ha2/smoke5.0/Linux2_x86_64ifort/smkinven/error while loading shared libraries: libiomp5.so: cannot open shared object file: No such file or directory`  
  
 > `Please verify that both the operating system and the processor support Intel(R) X87, CMOV, MMX, FXSAVE, SSE, SSE2, SSE3, SSSE3, SSE4_1, SSE4_2, MOVBE, POPCNT, F16C, AVX, FMA, BMI, LZCNT and AVX2 instructions.`
 
-**Solution**: SMOKE and IOAPI need to be compiled for the system that they are running on. Follow [SMOKE Installation Instructions](https://github.com/CEMPD/SMOKE/wiki#smoke-installation-instructions), then modify `directory_definitions.csh` to specify the custom path `SMOKE_LOCATION` and `IOAPI_LOCATION`.
+**_Solution_**: SMOKE and IOAPI need to be compiled for the system that they are running on. Follow [SMOKE Installation Instructions](https://github.com/CEMPD/SMOKE/wiki#smoke-installation-instructions), then modify `directory_definitions.csh` to specify the custom path `SMOKE_LOCATION` and `IOAPI_LOCATION`.
 
