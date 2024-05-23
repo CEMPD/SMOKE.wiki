@@ -67,10 +67,10 @@ _**`ioapi`**_
 
 **2020ha2_cb6_20k**
 * _inputs_: contains emission inventories for the year 2020 including national CEMS emissions, nonroad inventories and onroad activity data, and point and nonpoint inventories
-* _intermed_
-* _premerged_
-* _reports_
-* _scripts_
+* _intermed_: contains intermediate output files and log files from SMOKE core programs 
+* _premerged_: contains output files from **`smkmerge`** program for nonpoint source sector and airport sector. These output files can subsequently be merged by using **`mrggrd`** program
+* _reports_: contains output report file in ascii format created by **`smkreport`** program
+* _scripts_: 
 * _smoke_out_
 
 ## Customizing directory_definitions.csh for new system
@@ -98,13 +98,21 @@ Topics for this section
 
 [document variables specific to run scripts (not SMOKE program inputs)]
 
-* `**RUN_MONTHS**`: Specifies the months that SMOKE will process emission for. If an entire calendar year is to be processed for, a list of number from 1 to 12 should be listed. By default the EMP is set up to process emissions for the full month but it could be configured to process emissions for only part of the month (See Section 12 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt))
-* `**SPINUP_DURATION**`: Specifies number of spin up days preceding the months specified in `RUN_MONTHS` that emissions will be processed for. More information in Section 11 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)
-* `**SPINUP_MONTH_END**`: Specifies whether the last $SPINUP_DURATION days of quarter 2/3/4 should be run at the end of a quarter (Y), or at the start of the next quarter (N). For example, if running with SPINUP_DURATION = 10: When N (old behavior), Q1 will include 10 day spinup and end on 3/21; Q2 will cover 3/22 through 6/20. When Y, Q1 will include 10 day spinup and end on 3/31 (including all of March), remaining quarters will function as if spinup = 0.
+* **RUN_MONTHS**: Specifies the months that SMOKE will process emission for. If an entire calendar year is to be processed for, a list of number from 1 to 12 should be listed. By default the EMP is set up to process emissions for the full month but it could be configured to process emissions for only part of the month (See Section 12 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt))
 
-* L_TYPE
+* **SPINUP_DURATION**: Specifies number of spin up days preceding the months specified in `RUN_MONTHS` that emissions will be processed for. More information in Section 11 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)
 
-* M_TYPE
+* **SPINUP_MONTH_END**: Specifies whether the last $SPINUP_DURATION days of quarter 2/3/4 should be run at the end of a quarter (Y), or at the start of the next quarter (N). For example, if running with SPINUP_DURATION = 10: When N (old behavior), Q1 will include 10 day spinup and end on 3/21; Q2 will cover 3/22 through 6/20. When Y, Q1 will include 10 day spinup and end on 3/31 (including all of March), remaining quarters will function as if spinup = 0.
+
+* **L_TYPE** and **M_TYPE**:
+  * **L_TYPE**: controls _**temporal**_ program in processing daily emissions   
+
+  * **M_TYPE**: controls **_smkmerge_** program in merging intermediate outputs from other core programs including from temporal to generate final emission output file at desire frequent
+  * Values of L_TYPE and M_TYPE: 
+    * `all`: Hourly emissions are calculated for every day of the modeling period. The output hourly emissions can vary between every day of the modeling period.
+    * `week`: Hourly emissions are calculated for all days in one "representative" week of a month. That week is then duplicated for all weeks in the month. The output hourly emissions can vary between each day of the week, but will not vary week-to-week within the month.
+    * `mwdss`: Hourly emissions are calculated for one representative Monday, representative weekday (Tuesday through Friday), representative Saturday, and representative Sunday for the month. These days are then duplicated throughout the month. The output hourly emissions can vary between Mondays, other weekdays, Saturdays and Sundays within the month, but will not vary week-to-week within the month.
+    * `aveday`: Hourly emissions are calculated for one representative day of each month, meaning emissions for all days within a month are the same.
 
 ## Helper Files
 
