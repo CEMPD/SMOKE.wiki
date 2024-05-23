@@ -70,8 +70,8 @@ _**`ioapi`**_
 * _intermed_: contains intermediate output files and log files from SMOKE core programs 
 * _premerged_: contains output files from **`smkmerge`** program for nonpoint source sector and airport sector. These output files can subsequently be merged by using **`mrggrd`** program
 * _reports_: contains output report file in ascii format created by **`smkreport`** program
-* _scripts_: 
-* _smoke_out_
+* _scripts_: contains directory_definitions.csh, helper files and SMOKE running scripts for nonpoint, point, biogenic and onroad sectors
+* _smoke_out_: contains SMOKE output files for point and merged files from mrggrd for nonpoint source sectors. The output files are grouped by model domain and chemistry mechanism
 
 ## Customizing directory_definitions.csh for new system
 In the following are list of variables of which value need to be changed in order to run EPA's EMP or adapting EMP for a new modeling study on a new system
