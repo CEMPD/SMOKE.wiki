@@ -191,6 +191,39 @@ Many point sectors have mergesector set to N (e.g. ptegu, othpt) because they do
 
 Fertilizer is also excluded from the sector merge by default, because ammonia emissions from fertilizer are generated within CMAQ using bidirectional flux. 
 
+Example of sectorlist content
+
+```
+sector,sectorcase,sectbaseyr,mrgapproach,prevyrspinup,endzip,speciation,mergesector,projectroot
+"ocean_cl2","none","2020","$OCL2ROOT$GRID$EXT","SectBaseYr","N","","Y",""
+"afdust","2020ha2_cb6_20k","2020","week_Y","SectBaseYr","N","","N",""
+"afdust_adj","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
+"airports","2020ha2_cb6_20k","2020","week_Y","SectBaseYr","N","","Y",""
+"beis4","2020ha2_cb6_20k","2020","all","actualMet","N","","N",""
+"canmex_ag","2020ha2_cb6_20k","2020","mwdss_N","SectBaseYr","N","","Y",""
+"canada_og2D","2020ha2_cb6_20k","2020","mwdss_N","SectBaseYr","N","","Y",""
+"fertilizer","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","N",""
+"livestock","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
+"nonpt","2020ha2_cb6_20k","2020","week_Y","SectBaseYr","N","","Y",""
+"nonroad_gas","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","Y",""
+"nonroad_diesel","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","Y",""
+"np_oilgas","2020ha2_cb6_20k","2020","aveday_N","SectBaseYr","N","","Y",""
+"np_solvents","2020ha2_cb6_20k","2020","aveday_N","SectBaseYr","Y","","Y",""
+"onroad_gas","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
+"onroad_diesel","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
+"onroad_ca_adj_gas","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
+"onroad_ca_adj_diesel","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
+"canada_onroad","2020ha2_cb6_20k","2020","week_N","SectBaseYr","N","","Y",""
+"mexico_onroad","2020ha2_cb6_20k","2020","week_N","SectBaseYr","N","","Y",""
+"pt_oilgas","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","N",""
+"ptnonipm","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","N",""
+"rwc","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","N",""
+```
+
+The column "mrgapproach" indicates the temporal approach used for each sector, i.e. nonroad uses the mwdss approach including holidays (mwdss_Y) while np_solvents uses aveday without holidays (aveday_N). The "mergesector" column indicates if the sector should be merged. For the training, the sectors to be merged are airports, beis4, nonroad, np_solvents, onroad, and rwc.
+
+The merging run script will read the sectorlist file and determine which input files to provide to the SMOKE program Mrggrid for each day of the modeling period. The mapping of representative days for each day of the modeling period is specified in the smk_merge_dates file under smoke5.0 directory provided with the 2020 EMP package (e.g., smoke5.0/scripts/run/2020/smk_merge_dates_202001.txt)
+
 ## Helper Scripts
 
 [discuss scripts in the SMOKE/scripts/emf directory, log_analyzer]
