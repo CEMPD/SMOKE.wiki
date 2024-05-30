@@ -7,7 +7,9 @@
 
 The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
-**NOTE** Although these instructions are for both gcc/gfortran and intel compilers, using gcc/gfortran is ***NOT*** recommended due to inconsistency in gcc. Using intel compiler is highly recommended.  
+**NOTE** 
+1. Although these instructions are for both gcc/gfortran and intel compilers, using gcc/gfortran is ***NOT*** recommended due to inconsistency in gcc. Using intel compiler is highly recommended. 
+2. In high-performance cluster system, it is a common practice to have software compiled on one computer system (e.g., login node) and executed in another system (e.g., compute node). There is potential conflict in CPU instruction set if the software was compiled on system with newer CPU (e.g., with Intel CPU Xeon 6140) and then executed on system with older CPU (e.g., Intel Xeon E5-2463). It is recommended to have the software compiled on system with older CPU to maximize compatibility.      
 
 
 ### **IOAPI**
