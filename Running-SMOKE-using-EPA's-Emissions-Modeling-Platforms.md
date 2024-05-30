@@ -179,19 +179,7 @@ rwc, 12US1, smkreport, all, 0, 0, Y
 
 ### sectorlist
 
-The sectorlist file controls which sectors are included in the sector merge. This file is included in the package along with the run scripts, and is located in the $CASE/scripts directory for each case. Within the sectorlist file, the 'mergesector' column controls which sectors are merged (Y or N). 
-
-By default, the sector merge scripts are configured to exclude biogenics and RWC. Some CMAQ modelers may wish to include biogenic emissions in the gridded emissions files and not have CMAQ compute biogenics inline. The newest versions of CMAQ include features 
-which require the RWC sector emissions to be passed into CMAQ separately. So, both the output directory and the individual filenames of the merged emissions indicate whether beis and RWC are included. By default they are both excluded so the files are output to a
-directory called "merged_nobeis_norwc" and each filename says "nobeis_norwc". To run the sector merge with biogenics or RWC, set the mergesector column to Y for the 'beis4' and 'rwc' sectors. 
-
-To merge in alternative biogenic emissions files, edit the sectorlist by changing the 'beis4' sector name to the sector name of your choice, and make sure your biogenic emissions files exist in the $CASE/premerged/[sector name] directory with filenames adhering to the file name convention used by other sectors.
-
-Many point sectors have mergesector set to N (e.g. ptegu, othpt) because they do not have any 2-D gridded emissions. 
-
-Fertilizer is also excluded from the sector merge by default, because ammonia emissions from fertilizer are generated within CMAQ using bidirectional flux. 
-
-Example of sectorlist content
+Example of sectorlist content (excerpted from sectorlist_2020ha2_cb6_20k)
 
 ```
 sector,sectorcase,sectbaseyr,mrgapproach,prevyrspinup,endzip,speciation,mergesector,projectroot
@@ -220,9 +208,18 @@ sector,sectorcase,sectbaseyr,mrgapproach,prevyrspinup,endzip,speciation,mergesec
 "rwc","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","N",""
 ```
 
-The column "mrgapproach" indicates the temporal approach used for each sector, i.e. nonroad uses the mwdss approach including holidays (mwdss_Y) while np_solvents uses aveday without holidays (aveday_N). The "mergesector" column indicates if the sector should be merged. For the training, the sectors to be merged are airports, beis4, nonroad, np_solvents, onroad, and rwc.
+The sectorlist file controls which sectors are included in the sector merge. This file is included in the package along with the run scripts, and is located in the $CASE/scripts directory for each case. Within the sectorlist file, the 'mergesector' column controls which sectors are merged (Y or N). The column "mrgapproach" indicates the temporal approach used for each sector, i.e. nonroad uses the mwdss approach including holidays (mwdss_Y) while np_solvents uses aveday without holidays (aveday_N). The "mergesector" column indicates if the sector should be merged.
 
 The merging run script will read the sectorlist file and determine which input files to provide to the SMOKE program Mrggrid for each day of the modeling period. The mapping of representative days for each day of the modeling period is specified in the smk_merge_dates file under smoke5.0 directory provided with the 2020 EMP package (e.g., smoke5.0/scripts/run/2020/smk_merge_dates_202001.txt)
+
+By default, the sector merge scripts are configured to exclude biogenics and RWC. Some CMAQ modelers may wish to include biogenic emissions in the gridded emissions files and not have CMAQ compute biogenics inline. The newest versions of CMAQ include features 
+which require the RWC sector emissions to be passed into CMAQ separately. So, both the output directory and the individual filenames of the merged emissions indicate whether beis and RWC are included. By default they are both excluded so the files are output to a directory called "merged_nobeis_norwc" and each filename says "nobeis_norwc". To run the sector merge with biogenics or RWC, set the mergesector column to Y for the 'beis4' and 'rwc' sectors. 
+
+To merge in alternative biogenic emissions files, edit the sectorlist by changing the 'beis4' sector name to the sector name of your choice, and make sure your biogenic emissions files exist in the $CASE/premerged/[sector name] directory with filenames adhering to the file name convention used by other sectors.
+
+Many point sectors have mergesector set to N (e.g. ptegu, othpt) because they do not have any 2-D gridded emissions. 
+
+Fertilizer is also excluded from the sector merge by default, because ammonia emissions from fertilizer are generated within CMAQ using bidirectional flux. 
 
 ## Helper Scripts
 
