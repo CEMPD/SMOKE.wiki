@@ -432,7 +432,7 @@ endif
 
 * `chmod u+x $MASTERDIR/zlib-1.3.1/compile.csh`
 * Run `$MASTERDIR/zlib-1.3.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
-  `$MASTERDIR/zlib-1.3.1/compile.sh configure`
+  `$MASTERDIR/zlib-1.3.1/compile.csh configure`
 * **NOTE**:  After running `$MASTERDIR/zlib-1.3/compile.csh configure` add `-fPIC` to the end of CFLAGS in Makefile before continue compiling       
   `$MASTERDIR/zlib-1.3.1/compile.csh make_clean`     (Optional; recommended when recompiling)   
   `$MASTERDIR/zlib-1.3.1/compile.csh make`      
