@@ -243,7 +243,7 @@ smoke5.0/scripts/annual_report/annual_report_v2.py | Takes smkmerge state/provin
 smoke5.0/scripts/run/path_parser.py | Takes the path to a file and parses out the directory
 
 
-
+[add warning on combine_data_v6.csh casting a wide net of filename pattern to to create .lst file which may include unwanted files, e.g., pthour_*]  
 
 
 ## How-To Guides
