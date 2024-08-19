@@ -148,13 +148,12 @@ months of the year, and both must be run.
 
 [document variables specific to run scripts (not SMOKE program inputs)]
 
-* **SECTOR**: naming identity of the targeting sector. Helper files **`run_settings.txt`** and **`sectorlist`** will apply the specified settings to corresponding `SECTOR`  
-
-* **RUN_MONTHS**: Specifies the months that SMOKE will process emission for. If an entire calendar year is to be processed for, a list of number from 1 to 12 should be listed. By default the EMP is set up to process emissions for the full month but it could be configured to process emissions for only part of the month (See Section 12 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt))
-
-* **SPINUP_DURATION**: Specifies number of spin up days preceding the months specified in `RUN_MONTHS` that emissions will be processed for. More information in Section 11 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)
-
-* **SPINUP_MONTH_END**: Specifies whether the last $SPINUP_DURATION days of quarter 2/3/4 should be run at the end of a quarter (Y), or at the start of the next quarter (N). For example, if running with SPINUP_DURATION = 10: When N (old behavior), Q1 will include 10 day spinup and end on 3/21; Q2 will cover 3/22 through 6/20. When Y, Q1 will include 10 day spinup and end on 3/31 (including all of March), remaining quarters will function as if spinup = 0.
+* **`SECTOR`**: naming identity of the targeting sector. Helper files **`run_settings.txt`** and **`sectorlist`** will apply the specified settings to corresponding `SECTOR`
+* **`EMISINV_`[A|B|C|..]** A single or multiple emission input files for point|nonpoint|onroad sectors and they are specified by `EMISINV_*` where '*' could be any letter (e.g., A, B, C, D, ...) and is not required to be in alphabetical order (e.g., a run script can have only `EMISINV_E` instead of `EMISINV_A` as the only emission input file). A helper script `combine_data.csh` will combine all variations of `EMISINV_*` specified in the run script to create a list file containing paths to all emission input files. This list file will be written out to `$CASEINPUTS/$SECTOR`
+* **`EMISLST`** Alternative to using `EMISINV_*` to specify individual emission input files, a list file containing paths to all emission input files can be specified as `EMISLST`
+* **`RUN_MONTHS`**: Specifies the months that SMOKE will process emission for. If an entire calendar year is to be processed for, a list of number from 1 to 12 should be listed. By default the EMP is set up to process emissions for the full month but it could be configured to process emissions for only part of the month (See Section 12 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt))
+* **`SPINUP_DURATION`**: Specifies number of spin up days preceding the months specified in `RUN_MONTHS` that emissions will be processed for. More information in Section 11 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)
+* **`SPINUP_MONTH_END`**: Specifies whether the last $SPINUP_DURATION days of quarter 2/3/4 should be run at the end of a quarter (Y), or at the start of the next quarter (N). For example, if running with SPINUP_DURATION = 10: When N (old behavior), Q1 will include 10 day spinup and end on 3/21; Q2 will cover 3/22 through 6/20. When Y, Q1 will include 10 day spinup and end on 3/31 (including all of March), remaining quarters will function as if spinup = 0.
 
 * **L_TYPE** and **M_TYPE**:
   * **L_TYPE**: controls _**temporal**_ program in processing daily emissions   
@@ -309,6 +308,30 @@ See Section 12 in [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Ai
 See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016/v1/general_for_running_other_grids.txt)
 
 ### Customizing emissions reports
+By default, the run scripts run the Smkreport program, output to the `$PROJECT_ROOT/$CASE/reports/inv` directory. For sectors with annual inventories, reports are annual. For sectors with monthly inventories (e.g. nonroad), reports are monthly.
+
+Most reports include all inventory pollutants and model species, although PM10 usually appears as zero due to a SMOKE quirk; to get PM10, sum PM2_5 and PMC in the report. For `onroad`, these reports reflect activity, not emissions, and include some double counting due to 
+how SMOKE allocates activity to different processes; therefore, the reports/inv reports should not be used for the `onroad` or `onroad_ca_adj` sectors.
+
+The following types of reports are generated. Note that not all types of reports are generated for all sectors:
+  *  `*state.txt`: State totals.
+  *  `*county.txt`: County totals.
+  *  `*state_scc.txt`: State/SCC totals.
+  *  `*county_scc.txt`: County/SCC totals.
+  *  `*state_naics.txt`: State/NAICS totals.
+  *  `*cell_${GRID}.txt`: Totals by grid cell.
+  *  `*cell_county_${GRID}.txt`: Totals by grid cell and county.
+  *  `*state_grid_${GRID}.txt`: State totals after gridding.
+  *  `*srgid_${GRID}.txt`: Emissions totals at various resolutions after gridding, and also including the spatial surrogate assignment.
+  *  `*pm25prof.txt`: Totals of PM2.5 at various resolutions, and also including the PM2.5 speciation profile assignment.
+  *  `*vocprof.txt`: Totals of VOC at various resolutions, and also including the VOC speciation profile assignment. 
+                     For sectors which are integrated and have both NONHAPVOC and VOC, or have multiple modes of VOC, there may be 
+                     multiple VOC profile reports for NONHAPVOC and (no-integrate) VOC and/or for each mode.
+
+For all sectors except those processed with SMOKE-MOVES, **`smkmerge`** generates daily county total reports in the `$PROJECT_ROOT/$CASE/reports/smkmerge` directory. These are then summed to annual by state and county, output to the `$PROJECT_ROOT/$CASE/reports/annual_report` directory. Emissions totals in the reports/annual_report directory (post-temporalization) should be within 1-2% of the totals in the reports/inv directory (pre-temporalization).
+
+For SMOKE-MOVES sectors, the `$PROJECT_ROOT/$CASE/reports/smkmerge` directory includes daily (or weekly if DAYS_PER_RUN=7) totals by county/SCC. Scripts to aggregate these totals to monthly or annual by state, county, state/SCC, and county/SCC are provided in the SMOKE utilities zip, movesmrg_report_postproc/ directory.
+
 
 
 ## Troubleshootings
