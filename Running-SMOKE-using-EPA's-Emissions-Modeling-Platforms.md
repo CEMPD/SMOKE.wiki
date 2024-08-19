@@ -87,17 +87,29 @@ In the following are list of variables of which value need to be changed in orde
 
 ## Run Script Structure
 
-Run scripts are located in the case directory (e.g. 2020ha2_cb6_20k/scripts/) and are organized by sector: biogenics, nonpoint, onroad, and point. The "merge" directory contains scripts for merging multiple sectors together.
+Run scripts are located in the case directory **`$CASESCRIPTS`** and are organized by sector: `biogenics`, `nonpoint`, `onroad`, and `point`. The `merge` directory contains scripts for merging multiple sectors together.
 
-Topics for this section 
-* annual vs. monthly scripts
-* use of onetime and daily scripts for point sectors
-* run_settings.txt
+### `$CASESCRIPTS/nonpoint`
+* Containing run scripts for nonpoint sectors including `afdust`, `rail`, `np_oilgas`, `np_solvents`, `rwc`, `nonpt`, `livestock`, `fertilizer`, `nonroad`, other nonpoint sectors in Canada and Mexico including `canmex_area`, `canada_afdust`, `canada_onroad`, `mexico_onroad`, `canmex_ag`
+* There is one run script for each source sector (unlike for point source sectors where the run scripts are made into two parts): annual or monthly run scripts.
+* Annual scripts: emission inputs are estimated annually
+* Monthly scripts: emission inputs are estimated monthly
+* By default, outputs of nonpoint sectors are written to `$PROJECT_ROOT/$CASE/premerged/$SECTOR`, and they can be subsequently merged with 2D or 3D gridded outputs of other source sectors 
+
+### `$CASESCRIPTS/point`
+* Containing run scripts for point sectors including `ptnonipm`, `pt_oilgas`, `ptfire`, `ptegu`, `ptagfire`, `ptfire-rx`, `pt-wild`, `cmv_c1c2`, `cmv_c3_12`, `airport` and other point sectors in Canada and Mexico including `canada_og2D`, `canada_ptdust`, `canmex_point`
+* Run scripts for each point sectors are made into two parts: onetime and daily run scripts
+* Onetime run scripts:
+* Daily run scripts:
+* By default, outputs of point sectors are written to `$PROJECT_ROOT/$CASE/smoke_out/$CASE/$REGION_ABBREV/$EMF_SPC/$SECTOR`
+* Unlike other point source sectors, `airports` is treated as low-level point sources and their outputs are written to `$PROJECT_ROOT/$CASE/premerged/$SECTOR` as 2D gridded emission files.
+  
 
 ## Run Script Variables
 
 [document variables specific to run scripts (not SMOKE program inputs)]
 
+* **SECTOR**: naming identity of the targeting sector. Helper files **`run_settings.txt`** and **`sectorlist`** will apply the specified settings to corresponding `SECTOR`  
 * **RUN_MONTHS**: Specifies the months that SMOKE will process emission for. If an entire calendar year is to be processed for, a list of number from 1 to 12 should be listed. By default the EMP is set up to process emissions for the full month but it could be configured to process emissions for only part of the month (See Section 12 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt))
 
 * **SPINUP_DURATION**: Specifies number of spin up days preceding the months specified in `RUN_MONTHS` that emissions will be processed for. More information in Section 11 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)
