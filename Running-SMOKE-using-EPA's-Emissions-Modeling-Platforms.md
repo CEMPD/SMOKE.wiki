@@ -310,6 +310,7 @@ See Section 12 in [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Ai
 ### Running for a different grid
 
 See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016/v1/general_for_running_other_grids.txt)
+
 Note: Processing meteorological adjusted fugitive dust (`afdust_adj`) requires grid-specific Afdust transportable fraction (XPORTFAC) file. This file could be created either by using [EPA's provided package](ftp://newftp.epa.gov/Air/emismod/2016/beta/scripts/smoke_2016beta_platform_utilities.zip) or by windowing from XPORTFAC file provided with the EMP for the 12US1 domain to target domain buy using IOAPI m3wndw tool. 
 
 ### Customizing emissions reports
