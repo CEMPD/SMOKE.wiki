@@ -1,6 +1,6 @@
 # SMOKE Installation Instructions
 
-**Disclaimer:** The below instructions aim at helping inexperienced users in compiling SMOKE (and its prerequisite libraries and software). These instructions had been tested on limited number of Linux operating systems with their specific configurations, and so they may not work on all other systems.
+**DISCLAIMER:** The below instructions aim at helping inexperienced users in compiling SMOKE (and its prerequisite libraries and software). These instructions had been tested on limited number of Linux operating systems with their specific configurations, and so they may not work on all other systems.
 
 - Instructions for I/O API
 - Instructions for SMOKE
@@ -18,10 +18,9 @@ The following instructions presumes all software will be installed under a paren
 
 
 ### **I/O API**
-* Download ioapi-3.2 source package from CMAS center    
-`wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz`     
-`mkdir -p $MASTERDIR/ioapi-3.2`    
-`tar -xvzf $MASTERDIR/ioapi-3.2.tar.gz --directory $MASTERDIR/ioapi-3.2`  
+`cd $MASTERDIR`    
+`git clone https://github.com/cjcoats/ioapi-3.2.git ioapi-3.2` 
+
 * Change into `$MASTERDIR/ioapi-3.2`  
 `cd $MASTERDIR/ioapi-3.2`  
 
