@@ -1,9 +1,14 @@
 # SMOKE Installation Instructions
 
-- Instructions for IOAPI
+**Disclaimer:** The below instructions aim at helping inexperienced users in compiling SMOKE (and its prerequisite libraries and software). These instructions had been tested on limited number of Linux operating systems with their specific configurations, and so they may not work on all other systems.
+
+- Instructions for I/O API
 - Instructions for SMOKE
 - Required fortran compilers: intel fortran (preferred) or gfortran compilers
-- Required pre-installation packages: netcdf-c and netcdf-fortran, hdf5, zlib, szip.(Skip to **Installations instructions for required packages** if they are not pre-installed)
+- Prerequisite libraries (Skip to **Installations instructions for required packages** if they are not pre-installed): 
+     + netcdf-c [netcdf-c](https://www.unidata.ucar.edu/software/netcdf/)
+     + [netcdf-fortran](https://docs.unidata.ucar.edu/netcdf-fortran/current/)
+     + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
 
 The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
 
@@ -12,7 +17,7 @@ The following instructions presumes all software will be installed under a paren
 2. In high-performance cluster system, it is a common practice to have software compiled on one computer system (e.g., login node) and executed in another system (e.g., compute node). There is potential conflict in CPU instruction set if the software was compiled on system with newer CPU (e.g., with Intel CPU Xeon 6140) and then executed on system with older CPU (e.g., Intel Xeon E5-2463). It is recommended to have the software compiled on system with older CPU to maximize compatibility.      
 
 
-### **IOAPI**
+### **I/O API**
 * Download ioapi-3.2 source package from CMAS center    
 `wget -P $MASTERDIR https://www.cmascenter.org/ioapi/download/ioapi-3.2.tar.gz`     
 `mkdir -p $MASTERDIR/ioapi-3.2`    
