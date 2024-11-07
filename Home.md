@@ -6,7 +6,7 @@
 - Instructions for SMOKE
 - Required fortran compilers: intel fortran (preferred) or gfortran compilers
 - Prerequisite libraries (Skip to **Installations instructions for required packages** if they are not pre-installed): 
-     + netcdf-c [netcdf-c](https://www.unidata.ucar.edu/software/netcdf/)
+     + [netcdf](https://www.unidata.ucar.edu/software/netcdf/)
      + [netcdf-fortran](https://docs.unidata.ucar.edu/netcdf-fortran/current/)
      + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
 
