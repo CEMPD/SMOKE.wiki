@@ -11,7 +11,7 @@ The author of these instructions has limited knowledge on C/Fortran compilers an
      + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
 
 - [Instructions for I/O API](https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#io-api) (https://github.com/cjcoats/ioapi-3.2)
-- Instructions for SMOKE
+- [Instructions for SMOKE](https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#smoke)
 
 **NOTE** 
 1. The following instructions provide suggested configurations to compile related software using either dynamic linking which is the most suitable for various system. (Using static linking requires the other prerequisite libraries to be compiled also in static which may not available in all local machine)
