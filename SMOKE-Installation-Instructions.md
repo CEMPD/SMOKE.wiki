@@ -10,7 +10,7 @@ The author of these instructions has limited knowledge on C/Fortran compilers an
      + [netcdf-fortran](https://docs.unidata.ucar.edu/netcdf-fortran/current/)
      + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
 
-- Instructions for I/O API (https://github.com/cjcoats/ioapi-3.2)
+- [Instructions for I/O API] (https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#io-api) (https://github.com/cjcoats/ioapi-3.2)
 - Instructions for SMOKE
 
 **NOTE** 
@@ -72,7 +72,7 @@ endsw
 ## Intel classic compiler
  else if ($compiler == 'intel') then
 #    module load intel/19.4
-     module load intel/20.2
+#    module load intel/20.2
      setenv CC icc
      setenv CXX icpc
      setenv FC ifort
@@ -135,7 +135,6 @@ if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTER
 #Load necessary modules
 #setenv compiler intel
 setenv compiler gcc
-#setenv compiler ifx
 
 source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -208,8 +207,6 @@ if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTER
 #Load necessary modules
 setenv compiler gcc
 #setenv compiler intel
-#setenv compiler ifx
-#setenv compiler aocc
 
 source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -271,8 +268,6 @@ if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTER
 #Load necessary modules
  setenv compiler gcc
 #setenv compiler intel
-#setenv compiler ifx
-#setenv compiler aocc
 
 source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -373,7 +368,6 @@ if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTER
 #Load necessary modules
 setenv compiler gcc
 #setenv compiler intel
-#setenv compiler ifx
 
 source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -475,8 +469,6 @@ if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Define MASTERD
 #Load necessary modules
 setenv compiler gcc
 #setenv compiler intel
-#setenv compiler ifx
-#setenv compiler aocc
 
 source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -583,7 +575,6 @@ endsw
  setenv PVMINCL
  setenv VERSION    '3.2-${CPLMODE}'
 
-
 ## gcc/gfortran compiler
 if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
      setenv compiler gcc
@@ -645,7 +636,6 @@ if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTER
 # Select either gfortran or intel fortran compiler
  setenv compiler gcc
 #setenv compiler intel
-#setenv compiler ifx
 
 if ( $compiler == "gcc" )   setenv BIN Linux2_x86_64       # Using gfortran compiler
 if ( $compiler == "intel" ) setenv BIN Linux2_x86_64ifort  # Using intel fortran compiler (ifort)
