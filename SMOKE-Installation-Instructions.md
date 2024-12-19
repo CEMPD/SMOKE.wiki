@@ -4,8 +4,8 @@ The below instructions aim at helping inexperienced users in compiling SMOKE (an
 The author of these instructions has limited knowledge on C/Fortran compilers and all possible configurations of the related software and libraries. These instructions were only developed in good faith to assist novice SMOKE users to navigate through various compilation options, which are often difficult to understand by the novice users, to get SMOKE compiled if needed to. These instructions are not foolproof and are not the only way to compile the libraries/software described below. The users should consult more experienced users, such as from [CMAS SMOKE forum](https://forum.cmascenter.org/c/smoke/) should issue occurs.      
 
 
-Contents of instructions 
-- Prerequisite libraries (Skip to **Installations instructions for required packages** if they are not pre-installed): 
+**Contents of instructions** 
+- [Prerequisite libraries](https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#installations-instructions-for-prerequisite-packages-skipped-if-they-are-already-available) (Skip to **Installations instructions for required packages** if they are not pre-installed): 
      + [netcdf](https://www.unidata.ucar.edu/software/netcdf/)
      + [netcdf-fortran](https://docs.unidata.ucar.edu/netcdf-fortran/current/)
      + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
