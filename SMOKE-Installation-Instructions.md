@@ -250,7 +250,6 @@ make install >& log.$RUN_TYPE
 endif
 
 ```
-
 * `chmod u+x $MASTERDIR/external_software/szip-2.1.1/compile.csh`
 * Run `$MASTERDIR/szip-2.1.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
 * If compiled successfully, szip should be installed under `$MASTERDIR/external_software/dependent_libraries/dynamic/$compiler/szip-2.1.1`
@@ -536,18 +535,20 @@ endif
 * Run `$MASTERDIR/external_software/netcdf-fortran-4.6.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
 * If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/external_software/dependent_libraries/dynamic/$compiler/netcdf-fortran-4.6.1`
 
-### **I/O API**
+## **I/O API**
 `cd $MASTERDIR`    
 `git clone https://github.com/cjcoats/ioapi-3.2.git ioapi-3.2` 
 
 * Change into `$MASTERDIR/ioapi-3.2`  
 `cd $MASTERDIR/ioapi-3.2`  
 
-**NOTE** This instruction assumes all required software packages are precompiled under `$MASTERDIR/ioapi-3.2/dependencies`. If this not the case, follow **Installations instructions for required packages** in the subsequent sections.
+**NOTE** This instruction assumes all required software packages are precompiled under `$MASTERDIR/external_software/dependent_libraries`. If this not the case, follow **Installations instructions for required packages** in the subsequent sections.
  
 * Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
 ```
-#!/bin/tcsh
+#!/bin/csh
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
 
 unsetenv BIN
 
@@ -558,65 +559,126 @@ switch ( $#argv )
   breaksw
   case 1:
      setenv BIN $argv[1]
+     setenv typlnk "dynamic"
   breaksw
   case 2:
+     setenv BIN $argv[1]
+     setenv typlnk $argv[2]
+  breaksw
   case 3:
 endsw
 
- setenv IOAPI_HOME $MASTERDIR/ioapi-3.2
+ setenv IOAPI_HOME $MASTERDIR/ioapi-3.2.github
  setenv IOAPI_BASE $IOAPI_HOME
  setenv IOAPILIBS  ${IOAPI_HOME}/${BIN}
  setenv IOAPIINCD  ${IOAPI_HOME}/${BIN}
  setenv IOBIN      ${IOAPI_HOME}/${BIN}
 
- setenv BASEDIR    ${PWD}
- setenv INSTALL    ${PWD}
+ setenv BASEDIR    ${IOAPI_HOME}
+ setenv INSTALL    ${IOAPI_HOME}
  setenv LIBINST    ${INSTALL}/${BIN}
  setenv BININST    ${INSTALL}/${BIN}
  setenv CPLMODE    nocpl
- setenv IOAPIDEFS  "-DIOAPI_NCF4" 
- setenv PVMINCL 
+ setenv IOAPIDEFS  "-DIOAPI_NCF4"
+ setenv PVMINCL
  setenv VERSION    '3.2-${CPLMODE}'
 
+
+## gcc/gfortran compiler
 if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
-     #module load gcc/9.1.0
-     setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_gcc
-     setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_gcc
-     setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_gcc
-     setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_gcc
-     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3.1_gcc
-     setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz -ldl"
+     setenv compiler gcc
+     source $MASTERDIR/external_software/config_support_softwares.csh $compiler $typlnk
+#    source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
+#    setenv dbgflag '-g -fcheck-bounds -fbacktrace -Wsurprising -finit-real=snan -m64'
+     if ( $typlnk == "dynamic" ) then
+        setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+        setenv foptflg  $EXFFLAGS
+        setenv coptflg  ""
+        setenv ompflg   ""
+        setenv archflg  "-dynamic"
+     endif
+
+     if ( $typlnk == "static" ) then
+        setenv NCFLIBS "-L${COMPLIB} -L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz -ldl -lm"
+        setenv lnkext   "_static"
+        setenv foptflg  "-static $EXFFLAGS"
+        setenv coptflg  "-static"
+        setenv ompflg   "-static"
+        setenv archflg  "-static"
+     endif
 endif
+
+## Intel classic compiler
 if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
-     #module load intel/19.4
-     setenv NETCDFC ${IOAPI_HOME}/dependencies/netcdfc.4.9.2_intel
-     setenv NETCDFF ${IOAPI_HOME}/dependencies/netcdff.4.6.1_intel
-     setenv HDF5    ${IOAPI_HOME}/dependencies/hdf5.1.14.3_intel
-     setenv SZIP    ${IOAPI_HOME}/dependencies/szip.2.1.1_intel
-     setenv ZLIB    ${IOAPI_HOME}/dependencies/zlib.1.3.1_intel
-     setenv NCFLIBS "-L${NETCDFF}/lib -lnetcdff -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdf -lhdf5_hl -lhdf5 -lm -lz -lsz"
+     setenv compiler intel
+     source $MASTERDIR/external_software/config_support_softwares.csh $compiler $typlnk
+     if ( $typlnk == "dynamic" ) then
+        setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+        setenv foptflg  ""
+        setenv coptflg  ""
+        setenv ompflg   "-qopenmp-link=static -shared_intel"
+        setenv archflg  "-Bstatic"
+     endif
+
+     if ( $typlnk == "static" ) then
+        setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+        setenv foptflg  "-static"
+        setenv coptflg  "-static"
+        setenv ompflg   "-static"
+        setenv archflg  "-static"
+     endif
 endif
 
 ```
 
 * Create `$MASTERDIR/ioapi-3.2/compile.ioapi.csh` with the following content
 ```
-#!/bin/tcsh
+#!/bin/csh
+
+## Define version of dependent libraries; Update version number as needed
+setenv HDF5ver "hdf5-1.14.3"
+setenv NCFFver "netcdf-fortran-4.6.1"
+setenv NCFCver "netcdf-c-4.9.2"
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
 
 # Select either gfortran or intel fortran compiler
-#setenv BIN Linux2_x86_64       # Using gfortran compiler
-setenv BIN Linux2_x86_64ifort   # Using intel fortran compiler (ifort)
-source ./IOAPI.config.csh $BIN
+ setenv compiler gcc
+#setenv compiler intel
+#setenv compiler ifx
+
+if ( $compiler == "gcc" )   setenv BIN Linux2_x86_64       # Using gfortran compiler
+if ( $compiler == "intel" ) setenv BIN Linux2_x86_64ifort  # Using intel fortran compiler (ifort)
+
+source ./IOAPI.config.csh $BIN  "dynamic"
 
 cd $IOAPI_HOME
-make clean
+
+#if (-d ${IOAPI_HOME}/${BIN} ) make clean
+
 make all >& compile.$BIN.log
+if ($status == 0) then
+    echo "Compilation succeeded."
+else
+    echo "Compilation failed. Make corrections and try again"
+endif
 ```
 
 * Create Makefile from provide Makefile.template   
 `cp $MASTERDIR/ioapi-3.2/Makefile.template $MASTERDIR/ioapi-3.2/Makefile`
 * Modify `$MASTERDIR/ioapi-3.2/Makefile` as follow   
 ```
+#      ----------  Edit-command used by "make configure"  to customize the "*/Makefile*"
+
+SEDCMD = \
+-e 's|IOAPI_BASE|$(BASEDIR)|' \
+-e 's|LIBINSTALL|$(LIBINST)|' \
+-e 's|BININSTALL|$(BININST)|' \
+-e 's|IOAPI_DEFS|$(IOAPIDEFS)|' \
+-e 's|NCFLIBS|$(NCFLIBS)|' \
+-e 's|MAKEINCLUDE|include $(IODIR)/Makeinclude|' \
+-e 's|PVMINCLUDE|include  $(PVMINCL)|'
+
 #      ----------   I/O API Build System directory definitions  --------
 
 VERSION    = 3.2-${CPLMODE}
@@ -638,10 +700,19 @@ configure: #${IODIR}/Makefile ${TOOLDIR}/Makefile
 
 * Modify $MASTERDIR/ioapi-3.2/ioapi/Makefile.nocpl.sed as follow   
 ```
+BASEDIR = IOAPI_BASE
+INSTDIR = LIBINSTALL
+
+IODIR  = ${BASEDIR}/ioapi
+
+OBJDIR  = ${BASEDIR}/${BIN}
+
+FIXDIR  = ${IODIR}/fixed_src
+
 # Architecture dependent stuff
 
 MAKEINCLUDE.$(BIN)
- 
+
 #DEFINEFLAGS  =                $(ARCHFLAGS) $(PARFLAGS)
 #DEFINEFLAGS = -DIOAPICPL=1   $(ARCHFLAGS) $(PARFLAGS)
 #DEFINEFLAGS = -DIOAPI_PNCF=1 $(ARCHFLAGS) $(PARFLAGS)
@@ -656,23 +727,51 @@ DEFINEFLAGS = -DIOAPI_NCF4=1 $(ARCHFLAGS) $(PARFLAGS)
 VFLAG  = -DVERSION='3.2-nocpl-ncf4'
 #VFLAG  = -DVERSION='3.2-nocpl-ncf4-mpi'
 #VFLAG   = -DVERSION='3.2-nocpl'
+
+CFLAGS = $(DEFINEFLAGS) $(COPTFLAGS) $(VFLAG)
+FFLAGS = $(DEFINEFLAGS) $(FOPTFLAGS) $(OMPFLAGS) $(ARCHFLAGS) -I${IODIR}
+ARFLAGS = rsv
 ```
-
-
-
 
 **NOTE for using Intel Fortran Compiler**
 * Intel® C++ Compiler Classic (icc) is removed in the oneAPI 2024.0 release ([see this link](https://community.intel.com/t5/Intel-Fortran-Compiler/REMOVAL-NOTICE-Intel-C-Compiler-Classic/td-p/1545805)). See instructions for using intel oneAPI in the bellow optional sections.
 * Modify the $MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifort as follow:
 ```
+AR   = ar
+CC   = icc
+CXX  = icpc
+FC   = ifort -auto -warn notruncated_source
+M4   = m4
+LINK = $(CC)
+
+## Module-include-directory command
+MODI = -I
+E132 = -extend-source 132
+
+  MFLAGS  = -traceback                                          # generic
+# MFLAGS  = -traceback -msse4.1 -xSSE4.1                        # penryn
+# MFLAGS  = -traceback -mavx2   -xAVX    -march=corei7-avx      # SandyBridge
+# MFLAGS  = -traceback -mavx    -xAVX2   -march=corei7-avx2     # Haswell
+# MFLAGS    = -traceback -xHost                                 # this-machine
+
 #OMPFLAGS  = -openmp      # for Intel compilers, version 15 or earlier
 #OMPLIBS   = -openmp
  OMPFLAGS  = -qopenmp
- OMPLIBS   = -qopenmp -qopenmp-link=static -static-intel
+ OMPLIBS   = -qopenmp ${ompflg}
 
-COPTFLAGS = -O3 ${MFLAGS}
-FOPTFLAGS = -O3 -unroll -stack-temps -safe-cray-ptr \
-  -convert big_endian -assume byterecl  ${MFLAGS}
+COPTFLAGS = -O3 ${MFLAGS} ${coptflg} ${dbgflg}
+FOPTFLAGS = -O3 -unroll -stack_temps -safe_cray_ptr \
+  -convert big_endian -assume byterecl  ${MFLAGS} ${foptflg}
+FPPFLAGS  = -DF90=1
+FSFLAGS   = -save
+ARCHFLAGS = \
+ -DAUTO_ARRAYS=1 \
+ -DF90=1 -DFLDMN=1 \
+ -DFSTR_L=int \
+ -DIOAPI_NO_STDOUT=1 \
+ -DAVOID_FLUSH=1 -DBIT32=1
+PARFLAGS  =
+ARCHLIB   = ${archflg} # -Bstatic
 
 ##No change to the remaining lines
 ```
@@ -686,18 +785,18 @@ CC   = gcc
 CXX  = g++
 FC   = gfortran
 M4   = m4
-LINK = $(CC) -static
+LINK = $(CC)
 
 ## Module-include-directory command
 MODI = -I
 E132 = -ffixed-line-length-132
 
-MFLAGS    = -ffast-math -funroll-loops -m64 -static # -march=native -mtune=native
+MFLAGS    = -ffast-math -funroll-loops -m64 #  -Wall -Wsurprising -march=native -mtune=native
 
 OMPFLAGS  = -fopenmp
-OMPLIBS   = -fopenmp
-COPTFLAGS = -O3 ${MFLAGS}
-FOPTFLAGS = -O3 -std=legacy ${MFLAGS}
+OMPLIBS   = -fopenmp ${ompflg}
+COPTFLAGS = -O3 ${coptflg} ${MFLAGS}
+FOPTFLAGS = -O3 $(foptflg) ${MFLAGS}
 FPPFLAGS  = -DF90=1
 FSFLAGS   = -fno-automatic
 ARCHFLAGS = \
@@ -707,7 +806,7 @@ ARCHFLAGS = \
  -DIOAPI_NO_STDOUT=1 \
  -DNEED_ARGS=1
 PARFLAGS  =
-ARCHLIB   = -static -L/usr/lib64 -lm -lpthread -lc
+ARCHLIB   = ${archflg} -L/usr/lib64 -lm -lpthread -lc
 
 M4DEFFILE = $(PVM_ROOT)/conf/$(PVM_ARCH).m4
 PVMLIBS   = # -lpvm3
@@ -718,7 +817,7 @@ PVMLIBS   = # -lpvm3
 `$MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
 
 
-### **SMOKE**
+## **SMOKE**
 * Clone latest release version of SMOKE (version 5.0 at the time of this instruction) from CMAS center   
 `cd $MASTERDIR`    
 `git clone https://github.com/CEMPD/SMOKE.git SMOKE_v5.0` 
