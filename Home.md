@@ -1,21 +1,542 @@
 # SMOKE Installation Instructions
 
-**DISCLAIMER:** The below instructions aim at helping inexperienced users in compiling SMOKE (and its prerequisite libraries and software). These instructions had been tested on limited number of Linux operating systems with their specific configurations, and so they may not work on all other systems.
+**DISCLAIMER:** 
+The below instructions aim at helping inexperienced users in compiling SMOKE (and its prerequisite libraries and software if not already available). These instructions were only tested on limited number of Linux operating systems with their specific configurations, and so they may not work on all other systems.
 
-- Instructions for I/O API
-- Instructions for SMOKE
-- Required fortran compilers: intel fortran (preferred) or gfortran compilers
+The author of these instructions has limited knowledge on C/Fortran compilers and all possible configurations of the related software and libraries. These instructions were only developed in good faith to assist novice SMOKE users to navigate through various compilation options, which are often difficult to understand by the novice users, to get SMOKE compiled if needed to. These instructions are not foolproof and are not the only way to compile the libraries/software described below. The users should consult more experienced users, such as from [CMAS SMOKE forum](https://forum.cmascenter.org/c/smoke/) should issue occurs.      
+
+
+Contents of instructions 
 - Prerequisite libraries (Skip to **Installations instructions for required packages** if they are not pre-installed): 
      + [netcdf](https://www.unidata.ucar.edu/software/netcdf/)
      + [netcdf-fortran](https://docs.unidata.ucar.edu/netcdf-fortran/current/)
      + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
 
-The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**
+- Instructions for I/O API (https://github.com/cjcoats/ioapi-3.2)
+- Instructions for SMOKE
 
 **NOTE** 
-1. Although these instructions are for both gcc/gfortran and intel compilers, using gcc/gfortran is ***NOT*** recommended due to inconsistency in gcc. Using intel compiler is highly recommended. 
-2. In high-performance cluster system, it is a common practice to have software compiled on one computer system (e.g., login node) and executed in another system (e.g., compute node). There is potential conflict in CPU instruction set if the software was compiled on system with newer CPU (e.g., with Intel CPU Xeon 6140) and then executed on system with older CPU (e.g., Intel Xeon E5-2463). It is recommended to have the software compiled on system with older CPU to maximize compatibility.      
+1. The following instructions provide suggested configurations to compile related software using either dynamic linking which is the most suitable for various system. (Using static linking requires the other prerequisite libraries to be compiled also in static which may not available in all local machine)
 
+2. In high-performance cluster system, it is a common practice to have software compiled on one computer system (e.g., login node) and executed in another system (e.g., compute node). There is potential conflict in CPU instruction set if the software was compiled on system with newer CPU (e.g., with Intel CPU Xeon 6140) and then executed on system with older CPU (e.g., Intel Xeon E5-2463). It is recommended to have the software compiled on system with older CPU to maximize compatibility.
+
+3. The following instructions presumes all software will be installed under a parent directory with environmental name **$MASTERDIR**      
+
+## Installations instructions for prerequisite packages (skipped if they are already available) ##
+* Create C-shell script `$MASTERDIR/external_software/config_support_softwares.csh` with the following content
+
+```
+#!/bin/csh -f
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compiler argument and must be set: <intel/gcc> OR <intel/gcc> <shared/static>"
+      exit( 1 )
+breaksw
+   case 1:
+      setenv compiler    "$argv[1]"
+      setenv lnktyp     "dynamic"      # Assume dynamic linking by default
+breaksw
+   case 2:
+      setenv compiler    "$argv[1]"
+      setenv lnktyp     "$argv[2]"
+breaksw
+   case 3:
+      echo "SCRIPT ERROR: too many input arguments. Abort!"
+      exit( 1 )
+breaksw
+endsw
+
+## gcc/gfortran compiler
+ if ($compiler == 'gcc') then
+#    module load gcc/4.9.1
+#    module load gcc/11.2.0
+     setenv CC gcc
+     setenv CXX g++
+     setenv FC gfortran
+     #setenv CFLAGS "-ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -march=native -ffast-math -funroll-loops"
+
+     # Get path to GCC libraries to pass on to C/Fortran compiler
+     setenv COMPDIR  `which gcc | xargs dirname | xargs dirname`
+     setenv COMPLIB  ${COMPDIR}/lib64
+
+     set gcc_version=`gcc -dumpversion` # Get GCC version
+     # Extract the major version
+     set major_version=`echo "$gcc_version" | cut -d. -f1`
+     if ( $major_version > 10 ) then
+          setenv EXFFLAGS  '-fallow-argument-mismatch'# argument only valid in gcc version > 10
+     else
+          setenv EXFFLAGS  '-std=legacy'
+     endif
+
+## Intel classic compiler
+ else if ($compiler == 'intel') then
+#    module load intel/19.4
+     module load intel/20.2
+     setenv CC icc
+     setenv CXX icpc
+     setenv FC ifort
+     setenv COMPDIR `which ifort | xargs dirname | xargs dirname`
+     setenv COMPLIB $COMPDIR/lib
+     setenv EXFFLAGS  '-fallow-argument-mismatch'
+
+## Intel OneAPI compiler
+ else if ($compiler == 'ifx') then
+#    module load intel/2024.1.0
+     source $MASTERDIR/external_software/intel_oneapi/install/setvars.csh
+     setenv CC icx
+     setenv CXX icpx
+     setenv FC ifx
+     setenv COMPDIR `which ifx | xargs dirname | xargs dirname`
+     setenv COMPLIB $COMPDIR/lib
+     setenv EXFFLAGS  '-fallow-argument-mismatch'
+
+ else
+     echo "SCRIPT ERROR: compiler parameter is not recognized. Abort!"
+     exit( 1 )
+ endif
+
+#> Critical Folder Locations for Installed Software; Modified if using pre-installed libraries
+ if ( $lnktyp != "static" ) setenv lnktyp "dynamic"
+ setenv AUXILIARY $MASTERDIR/external_software/dependent_libraries/${lnktyp}/${compiler}
+
+ if ( ! $?HDF5ver )  setenv HDF5ver "hdf5-1.14.3" # Update version number as needed
+ setenv HDF5 $AUXILIARY/${HDF5ver}
+
+ if ( ! $?NCFFver ) setenv NCFFver "netcdf-fortran-4.6.1" # Update version number as needed
+ setenv NETCDFF   $AUXILIARY/${NCFFver}
+
+ if ( ! $?NCFCver ) setenv NCFCver "netcdf-c-4.9.2" # Update version number as needed
+ setenv NETCDFC   $AUXILIARY/${NCFCver}
+
+ if ( ! $?ZLIBver )  setenv ZLIBver "zlib-1.3" # Update version number as needed
+ setenv ZLIB      $AUXILIARY/${ZLIBver}
+
+ if ( ! $?SZLIBver ) setenv SZLIBver "szip-2.1.1" # Update version number as needed
+ setenv SZIP      $AUXILIARY/${SZLIBver}
+```
+
+### **ZLIB**
+* Download zlib (Update to newer version if needed):   
+`wget -P $MASTERDIR/external_software https://www.zlib.net/zlib-1.3.1.tar.gz`   
+* Decompress the downloaded package   
+ `cd $MASTERDIR/external_software`   
+ `tar -xvzf zlib-1.3.1.tar.gz`   
+ `cd zlib-1.3.1`   
+* Create `compile.csh` with the following content
+
+```
+#!/bin/tcsh
+
+setenv ZLIBver "zlib-1.3"
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
+
+#Load necessary modules
+#setenv compiler intel
+setenv compiler gcc
+#setenv compiler ifx
+
+source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
+
+mkdir -p $ZLIB
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+   if ( $lnktyp == "dynamic" ) then
+      setenv CFLAGS "-O3 -fPIC -DPIC"
+      ./configure  --prefix=$ZLIB --64
+   endif
+   if ( $lnktyp == "static" ) ./configure  --prefix=$ZLIB --64 --static
+ endif
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make test >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+```
+
+* `chmod u+x $MASTERDIR/external_software/zlib-1.3.1/compile.csh`
+* Run `$MASTERDIR/external_software/zlib-1.3.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
+  `$MASTERDIR/external_software/zlib-1.3.1/compile.csh configure`     
+  `$MASTERDIR/external_software/zlib-1.3.1/compile.csh make_clean`     (Optional; recommended when recompiling)   
+  `$MASTERDIR/external_software/zlib-1.3.1/compile.csh make`      
+  `$MASTERDIR/external_software/zlib-1.3.1/compile.csh make_check`     (Optional; recommended when recompiling)    
+  `$MASTERDIR/external_software/zlib-1.3.1/compile.csh make_install`    
+
+* If compiled successfully, zlib should be installed under `$MASTERDIR/dependent_libraries/dynamic/$compiler/zlib-1.3`
+
+### **SZIP**
+* Download szip (Update to newer version if needed)   
+ `wget -P $MASTERDIR/external_software https://support.hdfgroup.org/ftp/lib-external/szip/2.1.1/src/szip-2.1.1.tar.gz`   
+ `cd $MASTERDIR/external_software`   
+ `tar -xvzf szip-2.1.1.tar.gz`   
+ `cd szip-2.1.1`   
+* Create `compile.csh` with the following content
+
+```
+#!/bin/tcsh
+
+setenv SZLIBver szip-2.1.1 # Update version number as needed
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
+
+#Load necessary modules
+setenv compiler gcc
+#setenv compiler intel
+#setenv compiler ifx
+#setenv compiler aocc
+
+source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
+
+mkdir -p $SZIP
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+   if ( $lnktyp == "dynamic" ) ./configure --prefix=$SZIP CFLAGS="-O3 -fPIC -DPIC"
+   if ( $lnktyp == "static" ) ./configure --prefix=$SZIP --disable-shared --enable-static
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make check >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+
+```
+
+* `chmod u+x $MASTERDIR/external_software/szip-2.1.1/compile.csh`
+* Run `$MASTERDIR/szip-2.1.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
+* If compiled successfully, szip should be installed under `$MASTERDIR/external_software/dependent_libraries/dynamic/$compiler/szip-2.1.1`
+
+### **HDF5**
+* Download hdf5 (Update to newer version as needed)
+ `wget -P $MASTERDIR/external_software https://hdf-wordpress-1.s3.amazonaws.com/wp-content/uploads/manual/HDF5/HDF5_1_14_3/src/hdf5-1.14.3.tar.gz`   
+ `cd $MASTERDIR/external_software`   
+ `tar -xvzf hdf5-1.14.3.tar.gz`   
+ `cd hdf5-1.14.3`   
+* Create `compile.csh` with the following content
+```
+#!/bin/tcsh
+
+setenv HDF5ver "hdf5-1.14.3"
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
+
+#Load necessary modules
+ setenv compiler gcc
+#setenv compiler intel
+#setenv compiler ifx
+#setenv compiler aocc
+
+source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
+
+mkdir -p $HDF5
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+ if ( $compiler == 'gcc' ) then
+   setenv FFLAGS $EXFFLAGS
+    if ( $lnktyp == "dynamic" ) then
+            setenv LDFLAGS  "-Wl,-rpath,${COMPLIB}:${SZIP}/lib:${ZLIB}/lib"
+            ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
+             CFLAGS="-fPIC -DPIC" \
+             --enable-static-exec --enable-fortran --enable-cxx --enable-hl \
+             --enable-fast-install --enable-tests=no
+    endif
+    if ( $lnktyp == "static" ) then
+            setenv LDFLAGS  "-L${COMPLIB} -L${SZIP}/lib -L${ZLIB}/lib"
+            ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
+             --enable-static-exec --enable-static --disable-shared --disable-sharedlib-rpath \
+             --enable-fortran --enable-cxx --enable-hl \
+             --enable-fast-install --enable-tests=no
+    endif
+ endif
+
+ if ( $compiler == 'intel' || $compiler == 'ifx' ) then
+    if ( $lnktyp == "dynamic" ) then
+            ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
+             CFLAGS="-fPIC -DPIC" \
+             --enable-static-exec --enable-fortran --enable-cxx --enable-hl \
+             --enable-fast-install --enable-tests=no
+    endif
+    if ( $lnktyp == "static" ) then
+            ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
+             CFLAGS="-diag-disable=10441 -fPIC -O3 -traceback -axAVX2,SSE4.2 -ip -align -static" \
+             FFLAGS="-fPIC -O3 -traceback -axAVX2,SSE4.2 -ip -align -static" \
+             CXXFLAGS="-fPIC -O3 -traceback -ip -align -static" \
+             --disable-shared \
+             --enable-static --enable-static-exec \
+             --enable-fortran --enable-cxx --enable-hl \
+             --enable-tests=no --disable-sharedlib-rpath
+             #--enable-fast-install \
+    endif
+ endif
+
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make  >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make test >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+```
+
+* `chmod u+x $MASTERDIR/external_software/hdf5-1.14.3/compile.csh`
+* Run `$MASTERDIR/hdf5-1.14.3/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile hdf5
+* If compiled successfully, hdf5 should be installed under `$MASTERDIR/external_software/dependent_libraries/dynamic/$compiler/hdf5-1.14.3`
+
+### **NETCDF**
+* Two NETCDF packages are required: netcdf-c and netcdf-fortran
+#### **netcdf-c**
+* Download netcdf-c (Update to newer version if needed)
+ `wget -P $MASTERDIR/external_software https://downloads.unidata.ucar.edu/netcdf-c/4.9.2/netcdf-c-4.9.2.tar.gz`   
+ `cd $MASTERDIR/external_software`    
+ `tar -xvzf netcdf-c-4.9.2.tar.gz`   
+ `cd netcdf-c-4.9.2`   
+* Create `compile.csh` with the following content
+
+```
+#!/bin/tcsh
+
+setenv NCFCver "netcdf-c-4.9.2"
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
+
+#Load necessary modules
+setenv compiler gcc
+#setenv compiler intel
+#setenv compiler ifx
+
+source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
+
+mkdir -p $NETCDFC
+
+setenv CPPFLAGS "-I${HDF5}/include -I${SZIP}/include -I${ZLIB}/include"
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+ if ( $compiler == 'gcc' ) then
+
+    if ( $lnktyp == "dynamic" ) then
+        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
+        ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' \
+             --disable-examples  \
+             --enable-netcdf-4
+    endif
+
+    if ( $lnktyp == 'static' ) then
+        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib"
+        ./configure --prefix=$NETCDFC CFLAGS='-static' \
+             --disable-examples \
+             --disable-shared --enable-static \
+             --disable-byterange \
+             --enable-netcdf-4 \
+             --disable-dap \
+             --disable-plugins \
+             --disable-libxml2
+    endif
+ endif
+ if ( $compiler == 'intel' || $compiler == 'ifx' ) then
+    if ( $lnktyp == "dynamic" ) then
+        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
+        ./configure --prefix=$NETCDFC --disable-examples \
+             CFLAGS='-fPIC -DPIC' \
+             --enable-netcdf-4
+    endif
+
+    if ( $lnktyp == "static" ) then
+        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib"
+        ./configure --prefix=$NETCDFC \
+             CFLAGS='-static' \
+             --disable-dap \
+             --disable-examples \
+             --disable-shared \
+             --disable-byterange \
+             --disable-libxml2 \
+             --disable-plugins \
+             --enable-static
+     endif
+ endif
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make check >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+```
+
+* `chmod u+x $MASTERDIR/external_software/netcdf-c-4.9.2/compile.csh`
+* Run `$MASTERDIR/external_software/netcdf-c-4.9.2/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
+* If compiled successfully, netcdf-c should be installed under `$MASTERDIR/external_software/dependent_libraries/dynamic/$compiler/netcdf-c-4.9.2`
+
+#### **netcdf-fortran**
+* Download netcdf-fortran (Update to newer version if needed)   
+ `wget -P $MASTERDIR/external_software https://downloads.unidata.ucar.edu/netcdf-fortran/4.6.1/netcdf-fortran-4.6.1.tar.gz`   
+ `cd $MASTERDIR/external_software`   
+ `tar -xvzf netcdf-fortran-4.6.1.tar.gz`   
+ `cd netcdf-fortran-4.6.1`   
+* Create `compile.csh` with the following content
+```
+setenv NCFFver "netcdf-fortran-4.6.1"
+
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Define MASTERDIR if not already defined
+
+#Load necessary modules
+setenv compiler gcc
+#setenv compiler intel
+#setenv compiler ifx
+#setenv compiler aocc
+
+source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
+
+mkdir -p $NETCDFF
+
+switch ( $#argv )
+   case 0:
+      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
+      echo "     <configure>        : generate configuration for compilation"
+      echo "     <make_clean>       : uninstall previous build"
+      echo "     <make_check>       : build and run check, not install yet"
+      echo "     <make_install>     : finall installation; must be run after make_check"
+      exit( 1 )
+endsw
+
+setenv RUN_TYPE    "$argv[1]"
+
+if ( $RUN_TYPE == "configure" ) then
+     setenv LIBS     `${NETCDFC}/bin/nc-config --libs`
+     setenv CPPFLAGS '-I${HDF5}/include -I${NETCDFC}/include'
+
+     if ( $lnktyp == 'dynamic' ) then
+         setenv LDFLAGS "-L$HDF5/lib -L$NETCDFC/lib -Wl,-rpath,${COMPLIB}:$HDF5/lib:$NETCDFC/lib -lhdf5_hl -lhdf5 -lnetcdf"
+        ./configure --prefix=$NETCDFF  FFLAGS=$EXFFLAGS
+     endif
+
+     if ( $lnktyp == 'static' ) then
+         setenv LDFLAGS "-L${COMPLIB} -L$HDF5/lib -L$NETCDFC/lib -lhdf5_hl -lhdf5 -lnetcdf"
+        ./configure --prefix=$NETCDFF \
+             CFLAGS='-static' FFLAGS=$EXFFLAGS \
+             --disable-shared \
+             --enable-static \
+             --disable-zstandard-plugin \
+             --enable-fast-install
+     endif
+endif
+
+if ( $RUN_TYPE == "make_clean" ) then
+make clean
+make uninstall
+endif
+
+if ( $RUN_TYPE == "make" ) then
+make >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_check" ) then
+make check >& log.$RUN_TYPE
+endif
+
+if ( $RUN_TYPE == "make_install" ) then
+make install >& log.$RUN_TYPE
+endif
+```
+* `chmod u+x $MASTERDIR/external_software/netcdf-fortran-4.6.1/compile.csh`
+* Run `$MASTERDIR/external_software/netcdf-fortran-4.6.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
+* If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/external_software/dependent_libraries/dynamic/$compiler/netcdf-fortran-4.6.1`
 
 ### **I/O API**
 `cd $MASTERDIR`    
@@ -330,397 +851,7 @@ IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS}
 `$MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh`  
 
 
-## Installations instructions for required packages
-* Create C-shell script `$MASTERDIR/config_support_softwares.csh` with the following content
 
-```
-#!/bin/tcsh -f
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compiler argument must be set: <intel/gcc>"
-      exit( 1 )
-breaksw
-   case 1:
-breaksw
-   case 2:
-      echo "SCRIPT ERROR: too many input arguments. Abort!"
-      exit( 1 )
-breaksw
-endsw
-
-setenv compiler    "$argv[1]"
-
- if ($compiler == 'gcc') then
-#    module load gcc/9.1.0
-     setenv CC gcc
-     setenv CXX g++
-     setenv FC gfortran
-     #setenv CFLAGS "-ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -march=native -ffast-math -funroll-loops"
- else if ($compiler == 'intel') then
-#    module load intel/19.4
-     setenv CC icc
-     setenv CXX icpc
-     setenv FC ifort
- else
-     echo "SCRIPT ERROR: compiler parameter is not recognized. Abort!"
-     exit( 1 )
- endif
-
-
-#> Critical Folder Locations for Installed Software
- setenv AUXILIARY $MASTERDIR/ioapi-3.2/dependencies 
- setenv HDF5      $AUXILIARY/hdf5.1.14.3_$compiler
- setenv NETCDFF   $AUXILIARY/netcdff.4.6.1_$compiler
- setenv NETCDFC   $AUXILIARY/netcdfc.4.9.2_$compiler
- setenv ZLIB      $AUXILIARY/zlib.1.3.1_$compiler
- setenv SZIP      $AUXILIARY/szip.2.1.1_$compiler
-```
-
-
-
-### **ZLIB**
-* Download zlib:   
-`wget -P $MASTERDIR https://www.zlib.net/zlib-1.3.1.tar.gz`   
-* Decompress the downloaded package   
- `cd $MASTERDIR`   
- `tar -xvzf zlib-1.3.1.tar.gz`   
- `cd zlib-1.3.1`   
-* Create `$MASTERDIR/zlib-1.3.1/compile.csh` with the following content
-
-```
-#!/bin/tcsh
-
-# Select either gfortran or intel fortran compiler
-setenv compiler intel
-#setenv compiler gcc
-source $MASTERDIR/config_support_softwares.csh $compiler
-
-mkdir -p $ZLIB
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
-      echo "     <configure>        : generate configuration for compilation"
-      echo "     <make_clean>       : uninstall previous build"
-      echo "     <make_check>       : build and run check, not install yet"
-      echo "     <make_install>     : finall installation; must be run after make_check"
-      exit( 1 )
-endsw
-
-setenv RUN_TYPE    "$argv[1]"
-
-if ( $RUN_TYPE == "configure" ) then
- ./configure --prefix=$ZLIB --64 --static
- #>IMPORTANT: After running configure, add -fPIC to CFLAGS in Makefile before compiling: CFLAGS=-O3 -D_LARGEFILE64_SOURCE=1 -DHAVE_HIDDEN -fPIC
-endif
-
-if ( $RUN_TYPE == "make_clean" ) then
-make clean
-make uninstall
-endif
-
-if ( $RUN_TYPE == "make" ) then
-make >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_check" ) then
-make test >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_install" ) then
-make install >& log.$RUN_TYPE
-endif
-
-```
-
-* `chmod u+x $MASTERDIR/zlib-1.3.1/compile.csh`
-* Run `$MASTERDIR/zlib-1.3.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib   
-  `$MASTERDIR/zlib-1.3.1/compile.csh configure`
-* **NOTE**:  After running `$MASTERDIR/zlib-1.3/compile.csh configure` add `-fPIC` to the end of CFLAGS in Makefile before continue compiling       
-  `$MASTERDIR/zlib-1.3.1/compile.csh make_clean`     (Optional; recommended when recompiling)   
-  `$MASTERDIR/zlib-1.3.1/compile.csh make`      
-  `$MASTERDIR/zlib-1.3.1/compile.csh make_check`     (Optional; recommended when recompiling)    
-  `$MASTERDIR/zlib-1.3.1/compile.csh make_install`    
-
-* If compiled successfully, zlib should be installed under `$MASTERDIR/ioapi-3.2/dependencies/zlib.1.3.1_$compiler`
-
-### **SZIP**
-* Download szip   
- `wget -P $MASTERDIR https://support.hdfgroup.org/ftp/lib-external/szip/2.1.1/src/szip-2.1.1.tar.gz`   
- `cd $MASTERDIR`   
- `tar -xvzf szip-2.1.1.tar.gz`   
- `cd szip-2.1.1`   
-* Create `$MASTERDIR/szip-2.1.1/compile.csh` with the following content
-
-```
-#!/bin/tcsh
-
-##Select either gfortran or intel fortran compiler
-#setenv compiler gcc
-setenv compiler intel 
-source $MASTERDIR/config_support_softwares.csh $compiler
-
-mkdir -p $SZIP
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
-      echo "     <configure>        : generate configuration for compilation"
-      echo "     <make_clean>       : uninstall previous build"
-      echo "     <make_check>       : build and run check, not install yet"
-      echo "     <make_install>     : finall installation; must be run after make_check"
-      exit( 1 )
-endsw
-
-setenv RUN_TYPE    "$argv[1]"
-
-if ( $RUN_TYPE == "configure" ) then
- ./configure --prefix=$SZIP --disable-shared --enable-static
- #>IMPORTANT: After running configure, add -fPIC to CFLAGS in Makefile
-endif
-
-if ( $RUN_TYPE == "make_clean" ) then
-make clean
-make uninstall
-endif
-
-if ( $RUN_TYPE == "make" ) then
-make >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_check" ) then
-make check >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_install" ) then
-make install >& log.$RUN_TYPE
-endif
-
-```
-
-* `chmod u+x $MASTERDIR/szip-2.1.1/compile.csh`
-* Run `$MASTERDIR/szip-2.1.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile zlib
-* If compiled successfully, szip should be installed under `$MASTERDIR/ioapi-3.2/dependencies/szip.2.1.1_$compiler`
-
-### **HDF5**
-* Download hdf5   
- `wget -P $MASTERDIR https://hdf-wordpress-1.s3.amazonaws.com/wp-content/uploads/manual/HDF5/HDF5_1_14_3/src/hdf5-1.14.3.tar.gz`   
- `cd $MASTERDIR`   
- `tar -xvzf hdf5-1.14.3.tar.gz`   
- `cd hdf5-1.14.3`   
-* Create `$MASTERDIR/hdf5-1.14.3/compile.csh` with the following content
-```
-#!/bin/tcsh
-
-##Select either gfortran or intel fortran compiler
-#setenv compiler gcc
-setenv compiler intel
-source $MASTERDIR/config_support_softwares.csh $compiler
-
-mkdir -p $HDF5
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
-      echo "     <configure>        : generate configuration for compilation"
-      echo "     <make_clean>       : uninstall previous build"
-      echo "     <make_check>       : build and run check, not install yet"
-      echo "     <make_install>     : finall installation; must be run after make_check"
-      exit( 1 )
-endsw
-
-setenv RUN_TYPE    "$argv[1]"
-
-if ( $RUN_TYPE == "configure" ) then
- if ( $compiler == 'gcc' ) then
- ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
-             --enable-static --disable-shared \
-             --enable-static-exec \
-             --enable-fortran --enable-cxx --enable-hl \
-             --enable-fast-install \
-             --enable-tests=no \
-             --disable-sharedlib-rpath
- endif
- if ( $compiler == 'intel' ) then
- ./configure --prefix=$HDF5 --with-zlib=$ZLIB --with-szlib=$SZIP \
-             CFLAGS="-diag-disable=10441 -fPIC -O3 -xHost -ip -align -static -static-intel" \
-             FFLAGS="-fPIC -O3 -xHost -ip -align -static -static-intel" \
-             CXXFLAGS="-fPIC -O3 -xHost -ip -align -static -static-intel" \
-             --enable-static --disable-shared \
-             --enable-static-exec \
-             --enable-fortran --enable-cxx --enable-hl \
-             --enable-tests=no \
-             --disable-sharedlib-rpath
-             #--enable-fast-install 
- endif
-endif
-
-if ( $RUN_TYPE == "make_clean" ) then
-make clean
-make uninstall
-endif
-
-if ( $RUN_TYPE == "make" ) then
-make  >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_check" ) then
-make test >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_install" ) then
-make install >& log.$RUN_TYPE
-endif
-```
-
-* `chmod u+x $MASTERDIR/hdf5-1.14.3/compile.csh`
-* Run `$MASTERDIR/hdf5-1.14.3/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile hdf5
-* If compiled successfully, hdf5 should be installed under `$MASTERDIR/ioapi-3.2/dependencies/hdf5.1.14.3_$compiler`
-
-### **NETCDF**
-* Two NETCDF packages are required: netcdf-c and netcdf-fortran
-#### **netcdf-c**
-* Download netcdf-c   
- `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-c/4.9.2/netcdf-c-4.9.2.tar.gz`   
- `cd $MASTERDIR`    
- `tar -xvzf netcdf-c-4.9.2.tar.gz`   
- `cd netcdf-c-4.9.2`   
-* Create `$MASTERDIR/netcdf-c-4.9.2/compile.csh` with the following content
-
-```
-#!/bin/tcsh
-
-##Select either gfortran or intel fortran compiler
-#setenv compiler gcc
-setenv compiler intel
-source $MASTERDIR/config_support_softwares.csh $compiler
-
-mkdir -p $NETCDFC
-
-setenv CPPFLAGS "-I${HDF5}/include -I${SZIP}/include -I${ZLIB}/include"
-setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib"
-#setenv LIBS     "-lhdf5_hl -lhdf5 -lm -lz -lsz" # Does not need this
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
-      echo "     <configure>        : generate configuration for compilation"
-      echo "     <make_clean>       : uninstall previous build"
-      echo "     <make_check>       : build and run check, not install yet"
-      echo "     <make_install>     : finall installation; must be run after make_check"
-      exit( 1 )
-endsw
-
-setenv RUN_TYPE    "$argv[1]"
-
-if ( $RUN_TYPE == "configure" ) then
- if ( $compiler == 'gcc' ) then
- ./configure --prefix=$NETCDFC \
-             --disable-dap \
-             --disable-shared \
-             --disable-examples \
-             --enable-static \
-             --disable-byterange \
-             --disable-plugins \
-	     CFLAGS='-static -static-libgcc -static-libgfortran' \
-             --disable-libxml2
- endif
- if ( $compiler == 'intel' ) then
- ./configure --prefix=$NETCDFC \
-             --disable-dap \
-             --disable-examples \
-             --disable-shared \
-             --disable-byterange \
-             --disable-libxml2 \
-             --disable-plugins \
-	     CFLAGS='-static -static-intel' \
-             --enable-static
- endif
-endif
-
-if ( $RUN_TYPE == "make_clean" ) then
-make clean
-make uninstall
-endif
-
-if ( $RUN_TYPE == "make" ) then
-make >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_check" ) then
-make check >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_install" ) then
-make install >& log.$RUN_TYPE
-endif
-```
-
-* `chmod u+x $MASTERDIR/netcdf-c-4.9.2/compile.csh`
-* Run `$MASTERDIR/netcdf-c-4.9.2/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
-* If compiled successfully, netcdf-c should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdfc.4.9.2_$compiler`
-
-#### **netcdf-fortran**
-* Download netcdf-fortran   
- `wget -P $MASTERDIR https://downloads.unidata.ucar.edu/netcdf-fortran/4.6.1/netcdf-fortran-4.6.1.tar.gz`   
- `cd $MASTERDIR`   
- `tar -xvzf netcdf-fortran-4.6.1.tar.gz`   
- `cd netcdf-fortran-4.6.1`   
-* Create `$MASTERDIR/netcdf-fortran-4.6.1/compile.csh` with the following content
-```
-#!/bin/tcsh
-
-##Select either gfortran or intel fortran compiler
-#setenv compiler gcc
-setenv compiler intel
-source $MASTERDIR/config_support_softwares.csh $compiler
-
-mkdir -p $NETCDFF
-
-setenv LIBS `${NETCDFC}/bin/nc-config --libs`
-setenv CPPFLAGS "-I${NETCDFC}/include"
-
-switch ( $#argv )
-   case 0:
-      echo "SCRIPT ERROR: compile script must have a valid option from the following:"
-      echo "     <configure>        : generate configuration for compilation"
-      echo "     <make_clean>       : uninstall previous build"
-      echo "     <make_check>       : build and run check, not install yet"
-      echo "     <make_install>     : finall installation; must be run after make_check"
-      exit( 1 )
-endsw
-
-setenv RUN_TYPE    "$argv[1]"
-
-if ( $RUN_TYPE == "configure" ) then
- ./configure --prefix=$NETCDFF CFLAGS='-static' \
-             --disable-shared \
-             --enable-static \
-             --disable-zstandard-plugin \
-             --enable-fast-install 
-endif
-
-if ( $RUN_TYPE == "make_clean" ) then
-make clean
-make uninstall
-endif
-
-if ( $RUN_TYPE == "make" ) then
-make >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_check" ) then
-make check >& log.$RUN_TYPE
-endif
-
-if ( $RUN_TYPE == "make_install" ) then
-make install >& log.$RUN_TYPE
-endif
-```
-* `chmod u+x $MASTERDIR/netcdf-fortran-4.6.1/compile.csh`
-* Run `$MASTERDIR/netcdf-fortran-4.6.1/compile.csh <option>` with `<option>` to be _configure_, _make_ and _make_install_ to compile netcdf-c
-* If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/ioapi-3.2/dependencies/netcdff.4.6.1_$compiler`
 
 ### **OPTIONAL: Intel OneAPI installation and settings**
 Obtain and install [Intel oneAPI Base Toolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit-download.html?operatingsystem=linux&distributions=offline) and [Intel HPC Toolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/hpc-toolkit-download.html?operatingsystem=linux&distributions=offline) following instructions provided by Intel (Offline Installer is recommended)
