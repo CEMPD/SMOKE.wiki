@@ -1,5 +1,3 @@
-# SMOKE Installation Instructions
-
 **DISCLAIMER:** 
 The below instructions aim at helping inexperienced users in compiling SMOKE (and its prerequisite libraries and software if not already available). These instructions were only tested on limited number of Linux operating systems with their specific configurations, and so they may not work on all other systems.
 
