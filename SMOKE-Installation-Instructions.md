@@ -5,7 +5,7 @@ The author of these instructions has limited knowledge on C/Fortran compilers an
 
 
 **Contents of instructions** 
-- [Prerequisite libraries](https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#installations-instructions-for-prerequisite-packages-skipped-if-they-are-already-available) (Skip to **Installations instructions for required packages** if they are not pre-installed): 
+- [Prerequisite libraries](https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#installations-instructions-for-prerequisite-packages-skipped-if-they-are-already-available) (Skip if they are not pre-installed): 
      + [netcdf](https://www.unidata.ucar.edu/software/netcdf/)
      + [netcdf-fortran](https://docs.unidata.ucar.edu/netcdf-fortran/current/)
      + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
