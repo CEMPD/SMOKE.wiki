@@ -10,7 +10,7 @@ The author of these instructions has limited knowledge on C/Fortran compilers an
      + [netcdf-fortran](https://docs.unidata.ucar.edu/netcdf-fortran/current/)
      + (Optional, required for netCDF-4 format) [HDF5](https://www.hdfgroup.org/solutions/hdf5/) , [ZLIB](https://zlib.net/), [Szip](https://support.hdfgroup.org/archive/support/doc_resource/SZIP/index.html).
 
-- [Instructions for I/O API] (https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#io-api) (https://github.com/cjcoats/ioapi-3.2)
+- [Instructions for I/O API](https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#io-api) (https://github.com/cjcoats/ioapi-3.2)
 - Instructions for SMOKE
 
 **NOTE** 
