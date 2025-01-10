@@ -817,7 +817,17 @@ PVMLIBS   = # -lpvm3
 #setenv BIN Linux2_x86_64       # if using gfotran
  setenv BIN Linux2_x86_64ifort  # if using intel fortran
  #> source IOAPI config to get same variable $BIN and libraries that were used to compile IOAPI
-source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get same variable $BIN and libraries 
+source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN "dynamic" # source IOAPI config to get same variable $BIN and libraries 
+
+setenv dbgflg "-debug -check bounds" # use debug flags if needed
+if ( $lnktyp == "dynamic" ) then
+   setenv extralnk '-Bdynamic'
+   setenv extraflg ''
+endif
+if ( $lnktyp == "static" ) then
+   setenv extralnk '-Bstatic -static-intel'
+   setenv extraflg '-qopenmp-link=static -static-intel'
+endif
 
 ```
 * `cd $MASTERDIR/SMOKE_v5.0`
@@ -837,7 +847,7 @@ source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN # source IOAPI config to get s
 #          EFLAG to correct compiler. eg., INtel, GNU, PGI
 
 cd $SMK_HOME/src
-make clean
+make clean # Optional, only needed if changes were made to SMOKE program and need a clean re-compile 
 make all # >& $SMK_HOME/LOG.compile.$BIN
 ```
 
@@ -865,7 +875,7 @@ F90 = $(FC)
 # IFLAGS = -I${IOINC} -I${INCDIR} -M${IOBIN}                #  Sun   Fortran
 # IFLAGS = -I${IOINC} -I${INCDIR} -module ${OBJDIR} -module ${IOBIN}    #  PGI Fortran:  order *important*
 
- EFLAG = -extend-source 132 -zero -static-intel -debug  #  Intel Fortran
+ EFLAG = -extend-source 132 -zero ${extralnk} ${dbgflg} #  Intel Fortran
 # EFLAG = -ffixed-line-length-132  -fno-backslash       #  GNU   Fortran
 # EFLAG = -Mextend -Mbackslash                          #  PGI Fortran
 # EFLAG = -e                                            #  Sun   Fortran
@@ -912,7 +922,7 @@ F90 = $(FC)
 # IFLAGS = -I${IOINC} -I${INCDIR} -module ${OBJDIR} -module ${IOBIN}    #  PGI Fortran:  order *important*
 
 # EFLAG = -extend-source 132 -zero                      #  Intel Fortran
- EFLAG = -ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -march=native -ffast-math -funroll-loops #  GNU   Fortran
+ EFLAG = -ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -ffast-math -funroll-loops #  GNU   Fortran
 # EFLAG = -Mextend -Mbackslash                          #  PGI Fortran
 # EFLAG = -e                                            #  Sun   Fortran
 # EFLAG = -W132                                         #  Absoft   Fortran
