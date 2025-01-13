@@ -526,6 +526,9 @@ endif
 * If compiled successfully, netcdf-fortran should be installed under `$MASTERDIR/external_software/dependent_libraries/dynamic/$compiler/netcdf-fortran-4.6.1`
 
 ## **I/O API**
+
+**NOTE:** The following instructions are just an example of compiling [I/O API](https://cjcoats.github.io/ioapi/index.html) and use the configurations that are in consistent with configurations used in compilation of other packages in the entire instruction. The users are strongly recommended to consult [I/O API User Manual](https://cjcoats.github.io/ioapi/AA.html) and its [Tutorial](https://cjcoats.github.io/ioapi/TUTORIAL.html) for more comprehensive information on compilation options.Common issues with compiling I/O API are also discussed in [I/O API Troubleshooting ](https://cjcoats.github.io/ioapi/ERRORS.html) 
+
 `cd $MASTERDIR`    
 `git clone https://github.com/cjcoats/ioapi-3.2.git ioapi-3.2` 
 
