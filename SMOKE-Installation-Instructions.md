@@ -1017,7 +1017,11 @@ make all >& $SMK_HOME/LOG.compile.$BIN
 
 SMOKE 5.1 executables and libraries should be compiled in $MASTERDIR/SMOKE_v5.1/${BIN}
 
+## **Use customized compiled SMOKE with EPA's Emission Modeling Platform**
+The [EPA's Emission Modeling Platform (EMP)](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA's-Emissions-Modeling-Platforms#customizing-directory_definitionscsh-for-new-system) comes with a precompiled SMOKE package that may not work on local machine due to incompatibilities in system architecture and dependent libraries. To use SMOKE package compiled from this instruction with EMP, specify variable `SMOKE_LOCATION` in 'directory_definitions.csh' script to corresponding path of the compile SMOKE, for example:
+`setenv SMOKE_LOCATION $MASTERDIR/SMOKE_v5.1/Linux2_x86_64dbg`
 
+See [Customizing directory_definitions.csh for new system](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA's-Emissions-Modeling-Platforms#customizing-directory_definitionscsh-for-new-system) for more information.
 
 _**Addition Information**_
 All software installations under this instruction were tested on Red Hat Enterprise Linux 8 and Ubuntu operation systems with gcc version 9.1.0, 11.2, intel classic compiler version 19.4 and intel OneAPI version 2024.1.0
