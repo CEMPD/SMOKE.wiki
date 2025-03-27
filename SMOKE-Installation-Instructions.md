@@ -911,7 +911,7 @@ ARCHLIB   = -Bstatic
 `chmod 755 $MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
 `$MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
 
-The compiled I/O API executables and library should be compiled to $MASTERDIR/ioapi-3.2/${BIN} 
+The compiled I/O API executables and library should be compiled to `$MASTERDIR/ioapi-3.2/${BIN}` 
 
 ## **SMOKE**
 * Clone latest release version of SMOKE (version 5.1 at the time of this instruction) from CMAS center   
@@ -1016,7 +1016,7 @@ make all >& $SMK_HOME/LOG.compile.$BIN
 `chmod 755 $MASTERDIR/SMOKE_v5.1/compile.SMOKE.csh`  
 `$MASTERDIR/SMOKE_v5.1/compile.SMOKE.csh`  
 
-SMOKE 5.1 executables and libraries should be compiled in $MASTERDIR/SMOKE_v5.1/${BIN}
+SMOKE 5.1 executables and libraries should be compiled in `$MASTERDIR/SMOKE_v5.1/${BIN}`
 
 ## **Use customized compiled SMOKE with EPA's Emission Modeling Platform**
 The [EPA's Emission Modeling Platform (EMP)](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA's-Emissions-Modeling-Platforms#customizing-directory_definitionscsh-for-new-system) comes with a precompiled SMOKE package that may not work on local machine due to incompatibilities in system architecture and dependent libraries. To use SMOKE package compiled from this instruction with EMP, specify variable `SMOKE_LOCATION` in 'directory_definitions.csh' script to corresponding path of the compile SMOKE, for example:
