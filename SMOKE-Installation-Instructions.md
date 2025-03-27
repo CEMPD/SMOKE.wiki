@@ -741,7 +741,7 @@ endif
 ```
 
 * Create Makefile from provide Makefile.template   
-`cp $MASTERDIR/ioapi-3.2/Makefile.template $MASTERDIR/ioapi-3.2/Makefile`
+```cp $MASTERDIR/ioapi-3.2/Makefile.template $MASTERDIR/ioapi-3.2/Makefile```
 * Modify `$MASTERDIR/ioapi-3.2/Makefile` as follow   
 ```
 #      ----------  Edit-command used by "make configure"  to customize the "*/Makefile*"
@@ -816,9 +816,14 @@ ARFLAGS = rsv
 Depending on the selected compiler (e.g., gcc or intel) and linking mode (dynamic or static), a corresponding value for environmental $BIN is defined by `compile.ioapi.csh` (e.g., `Linux2_x86_64`, `Linux2_x86_64dbg`, `Linux2_x86_64ifort`, `Linux2_x86_64ifortdbg`, `Linux2_x86_64ifort_static`). A corresponding `${IOAPI_HOME}/ioapi/Makeinclude.${BIN}` will be used for I/O API compilation. Makeinclude.${BIN} are provided with I/O API source package except for those with `_static` extension.
 
 To compile I/O API with static linking, first make a copy of the corresponding provided `Makeinclude`, for example:
-`cp ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifort  ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifort_static`
+
+```
+cp ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifort  ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifort_static
+```
 or
-`cp ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifx    ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifx_static`
+```
+cp ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifx    ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifx_static
+```
 
 then modify the `Makeinclude.*_static` file for static linking as follows:
 
