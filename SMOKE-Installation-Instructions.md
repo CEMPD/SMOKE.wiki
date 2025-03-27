@@ -12,7 +12,7 @@ The below instructions aim at helping inexperienced users with compiling SMOKE (
 - [Instructions for SMOKE](https://github.com/CEMPD/SMOKE/wiki/SMOKE-Installation-Instructions#smoke)
 
 **NOTE** 
-1. The following instructions provide suggested configurations to compile related software using either dynamic linking which is the most suitable for various system. (Using static linking requires the other prerequisite libraries to be compiled also in static which may not available in all local machine)
+1. The following instructions provide suggested configurations to compile related software using either dynamic linking which is the most suitable for various system. (Using static linking, for the purpose of portability, requires the other prerequisite libraries to be compiled also in static which may not available in all local machine. If static linking is needed, intel fortran compiler is recommended.)
 
 2. In high-performance cluster system, it is a common practice to have software compiled on one computer system (e.g., login node) and executed in another system (e.g., compute node). There is potential conflict in CPU instruction set if the software was compiled on system with newer CPU (e.g., with Intel CPU Xeon 6140) and then executed on system with older CPU (e.g., Intel Xeon E5-2463). It is recommended to have the software compiled on system with older CPU to maximize compatibility.
 
@@ -24,7 +24,7 @@ The below instructions aim at helping inexperienced users with compiling SMOKE (
 ```
 #!/bin/csh -f
 
-if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
+if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined 
 
 switch ( $#argv )
    case 0:
@@ -45,14 +45,15 @@ breaksw
 breaksw
 endsw
 
-## gcc/gfortran compiler
- if ($compiler == 'gcc') then
+
+switch ( ${compiler} )
+
+  case 'gcc': ## gcc/gfortran compiler
 #    module load gcc/4.9.1
 #    module load gcc/11.2.0
      setenv CC gcc
      setenv CXX g++
      setenv FC gfortran
-     #setenv CFLAGS "-ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -march=native -ffast-math -funroll-loops"
 
      # Get path to GCC libraries to pass on to C/Fortran compiler
      setenv COMPDIR  `which gcc | xargs dirname | xargs dirname`
@@ -66,52 +67,59 @@ endsw
      else
           setenv EXFFLAGS  '-std=legacy'
      endif
+     breaksw
 
-## Intel classic compiler
- else if ($compiler == 'intel') then
+  case 'intel': ## Intel classic compiler
 #    module load intel/19.4
 #    module load intel/20.2
      setenv CC icc
-     setenv CXX icpc
+     setenv CXX icxx
      setenv FC ifort
-     setenv COMPDIR `which ifort | xargs dirname | xargs dirname`
-     setenv COMPLIB $COMPDIR/lib
-     setenv EXFFLAGS  '-fallow-argument-mismatch'
+     setenv COMPDIR `which ifort | xargs dirname | xargs dirname |xargs dirname` 
+     setenv COMPLIB $COMPDIR/lib/intel64
+     setenv EXFFLAGS 
+     breaksw
 
-## Intel OneAPI compiler
- else if ($compiler == 'ifx') then
+  case 'ifx': ## Intel OneAPI compiler
 #    module load intel/2024.1.0
-     source $MASTERDIR/external_software/intel_oneapi/install/setvars.csh
+#    source $MASTERDIR/external_software/intel_oneapi/install/setvars.csh
      setenv CC icx
      setenv CXX icpx
      setenv FC ifx
-     setenv COMPDIR `which ifx | xargs dirname | xargs dirname`
+     setenv COMPDIR `which ifx | xargs dirname | xargs dirname` 
      setenv COMPLIB $COMPDIR/lib
-     setenv EXFFLAGS  '-fallow-argument-mismatch'
+     setenv EXFFLAGS  
+     breaksw
 
- else
+  default:
      echo "SCRIPT ERROR: compiler parameter is not recognized. Abort!"
      exit( 1 )
- endif
 
-#> Critical Folder Locations for Installed Software; Modified if using pre-installed libraries
+endsw
+
+ #> Critical Folder Locations for Installed Software
  if ( $lnktyp != "static" ) setenv lnktyp "dynamic"
+
  setenv AUXILIARY $MASTERDIR/external_software/dependent_libraries/${lnktyp}/${compiler}
 
  if ( ! $?HDF5ver )  setenv HDF5ver "hdf5-1.14.3" # Update version number as needed
  setenv HDF5 $AUXILIARY/${HDF5ver}
 
- if ( ! $?NCFFver ) setenv NCFFver "netcdf-fortran-4.6.1" # Update version number as needed
- setenv NETCDFF   $AUXILIARY/${NCFFver}
+ if ( ! $?PNCFver ) setenv PNCFver "pnetcdf-1.14.0"
+ setenv PNETCDF   $AUXILIARY/${PNCFver}  # Update version number as needed
+
+if ( ! $?NCFFver ) setenv NCFFver "netcdf-fortran-4.6.1" # Update version number as needed
+ setenv NETCDFF   $AUXILIARY/${NCFFver} 
 
  if ( ! $?NCFCver ) setenv NCFCver "netcdf-c-4.9.2" # Update version number as needed
- setenv NETCDFC   $AUXILIARY/${NCFCver}
+ setenv NETCDFC   $AUXILIARY/${NCFCver} 
 
- if ( ! $?ZLIBver )  setenv ZLIBver "zlib-1.3" # Update version number as needed
- setenv ZLIB      $AUXILIARY/${ZLIBver}
+ if ( ! $?ZLIBver )  setenv ZLIBver "zlib-1.3"      # Update version number as needed
+ setenv ZLIB      $AUXILIARY/${ZLIBver}  
 
- if ( ! $?SZLIBver ) setenv SZLIBver "szip-2.1.1" # Update version number as needed
+ if ( ! $?SZLIBver ) setenv SZLIBver "szip-2.1.1"   # Update version number as needed
  setenv SZIP      $AUXILIARY/${SZLIBver}
+
 ```
 
 ### **ZLIB**
@@ -131,8 +139,9 @@ setenv ZLIBver "zlib-1.3"
 if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
 
 #Load necessary modules
-#setenv compiler intel
-setenv compiler gcc
+setenv compiler intel
+#setenv compiler gcc
+#setenv compiler ifx
 
 source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -203,8 +212,9 @@ setenv SZLIBver szip-2.1.1 # Update version number as needed
 if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
 
 #Load necessary modules
-setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
+#setenv compiler ifx
 
 source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -264,8 +274,9 @@ setenv HDF5ver "hdf5-1.14.3"
 if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
 
 #Load necessary modules
- setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
+#setenv compiler ifx
 
 source ${MASTERDIR}/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -364,8 +375,9 @@ setenv NCFCver "netcdf-c-4.9.2"
 if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
 
 #Load necessary modules
-setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
+#setenv compiler ifx
 
 source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -386,48 +398,85 @@ endsw
 setenv RUN_TYPE    "$argv[1]"
 
 if ( $RUN_TYPE == "configure" ) then
- if ( $compiler == 'gcc' ) then
+  switch ( ${compiler} )
+    case 'gcc':
+      if ( $lnktyp == "dynamic" ) then
+	 if ("$NCFCver" =~ "*noHDF5*") then
+            ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' --disable-examples --disable-netcdf-4
+         else
+            setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
+            ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' --disable-examples --enable-netcdf-4 
+         endif
+      endif
 
-    if ( $lnktyp == "dynamic" ) then
-        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
-        ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' \
-             --disable-examples  \
-             --enable-netcdf-4
-    endif
+      if ( $lnktyp == 'static' ) then    
+	 if ("$NCFCver" =~ "*noHDF5*") then
+            ./configure --prefix=$NETCDFC CFLAGS='-static' \
+	        --disable-examples --disable-shared --enable-static --disable-byterange \
+	        --disable-netcdf-4 --disable-dap --disable-plugins --disable-libxml2
+         else
+            setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib"
+            ./configure --prefix=$NETCDFC CFLAGS='-static' \
+	        --disable-examples --disable-shared --enable-static --disable-byterange \
+	        --enable-netcdf-4 --disable-dap --disable-plugins --disable-libxml2
+	 endif
+      endif
+      breaksw
 
-    if ( $lnktyp == 'static' ) then
-        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib"
-        ./configure --prefix=$NETCDFC CFLAGS='-static' \
-             --disable-examples \
-             --disable-shared --enable-static \
-             --disable-byterange \
-             --enable-netcdf-4 \
-             --disable-dap \
-             --disable-plugins \
-             --disable-libxml2
-    endif
- endif
- if ( $compiler == 'intel' || $compiler == 'ifx' ) then
-    if ( $lnktyp == "dynamic" ) then
-        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
-        ./configure --prefix=$NETCDFC --disable-examples \
-             CFLAGS='-fPIC -DPIC' \
-             --enable-netcdf-4
-    endif
+    case 'intel':
+      if ( $lnktyp == "dynamic" ) then
+	 if ("$NCFCver" =~ "*noHDF5*") then
+             ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' --disable-examples --disable-hdf5 --enable-netcdf-4
+	 else
+             setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
+             ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' --disable-examples --enable-netcdf-4
+         endif
+      endif
 
-    if ( $lnktyp == "static" ) then
-        setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib"
-        ./configure --prefix=$NETCDFC \
-             CFLAGS='-static' \
-             --disable-dap \
-             --disable-examples \
-             --disable-shared \
-             --disable-byterange \
-             --disable-libxml2 \
-             --disable-plugins \
-             --enable-static
-     endif
- endif
+      if ( $lnktyp == "static" ) then
+	 if ("$NCFCver" =~ "*noHDF5*") then
+            ./configure --prefix=$NETCDFC CFLAGS='-static' \
+	       --disable-examples --disable-shared --enable-static --disable-byterange \
+	       --disable-hdf5 --disable-dap --disable-plugins --disable-libxml2
+	  else
+            setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
+            setenv CPPFLAGS "-I${HDF5}/include -I${SZIP}/include -I${ZLIB}/include"
+            ./configure --prefix=$NETCDFC CFLAGS='-static' \
+	       --disable-examples --disable-shared --enable-static --disable-byterange \
+	       --enable-netcdf-4 --disable-dap --disable-plugins --disable-libxml2
+          endif
+      endif
+
+    case 'ifx':
+      if ( $lnktyp == "dynamic" ) then
+	 if ("$NCFCver" =~ "*noHDF5*") then
+            ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' --disable-examples --disable-hdf5 --disable-plugins --enable-netcdf-4 
+         else
+            setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
+            ./configure --prefix=$NETCDFC CFLAGS='-fPIC -DPIC' --disable-examples --enable-netcdf-4
+	 endif
+      endif
+
+      if ( $lnktyp == "static" ) then
+	 if ("$NCFCver" =~ "*noHDF5*") then
+           ./configure --prefix=$NETCDFC CFLAGS='-static' \
+               --disable-examples --disable-shared --enable-static --disable-byterange \
+	       --enable-netcdf-4 --disable-dap --disable-plugins --disable-libxml2 --disable-hdf5
+         else
+            setenv LDFLAGS  "-L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lhdf5_hl -lhdf5 -lz -lsz"
+            setenv CPPFLAGS "-I${HDF5}/include -I${SZIP}/include -I${ZLIB}/include"
+           ./configure --prefix=$NETCDFC CFLAGS='-static' \
+               --disable-examples --disable-shared --enable-static --disable-byterange \
+	       --enable-netcdf-4 --disable-dap --disable-plugins --disable-libxml2
+	 endif
+      endif
+      breaksw
+
+    default:
+      echo "Could not determine compilation option"
+      exit( 1 )
+
+  endsw
 endif
 
 if ( $RUN_TYPE == "make_clean" ) then
@@ -436,7 +485,11 @@ make uninstall
 endif
 
 if ( $RUN_TYPE == "make" ) then
-make >& log.$RUN_TYPE
+if ( $compiler == 'mpiifx' || $compiler == 'mpifort' ) then
+	make -j8 all #>& log.$RUN_TYPE
+else
+	make all #>& log.$RUN_TYPE
+endif
 endif
 
 if ( $RUN_TYPE == "make_check" ) then
@@ -444,7 +497,7 @@ make check >& log.$RUN_TYPE
 endif
 
 if ( $RUN_TYPE == "make_install" ) then
-make install >& log.$RUN_TYPE
+make install #>& log.$RUN_TYPE
 endif
 ```
 
@@ -460,13 +513,17 @@ endif
  `cd netcdf-fortran-4.6.1`   
 * Create `compile.csh` with the following content
 ```
+#!/bin/tcsh
+
+setenv NCFCver "netcdf-c-4.9.2"
 setenv NCFFver "netcdf-fortran-4.6.1"
 
 if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Define MASTERDIR if not already defined
 
 #Load necessary modules
-setenv compiler gcc
-#setenv compiler intel
+#setenv compiler gcc
+setenv compiler intel
+#setenv compiler ifx
 
 source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
 
@@ -489,16 +546,12 @@ if ( $RUN_TYPE == "configure" ) then
      setenv CPPFLAGS '-I${HDF5}/include -I${NETCDFC}/include'
 
      if ( $lnktyp == 'dynamic' ) then
-         setenv LDFLAGS "-L$HDF5/lib -L$NETCDFC/lib -Wl,-rpath,${COMPLIB}:$HDF5/lib:$NETCDFC/lib -lhdf5_hl -lhdf5 -lnetcdf"
-        ./configure --prefix=$NETCDFF  FFLAGS=$EXFFLAGS
+         setenv LDFLAGS "-L$HDF5/lib -L$NETCDFC/lib -Wl,-rpath,${COMPLIB}:$HDF5/lib:$NETCDFC/lib -lnetcdf -lhdf5_hl -lhdf5"
+        ./configure --prefix=$NETCDFF  FFLAGS=$EXFFLAGS 
      endif
-
      if ( $lnktyp == 'static' ) then
-         setenv LDFLAGS "-L${COMPLIB} -L$HDF5/lib -L$NETCDFC/lib -lhdf5_hl -lhdf5 -lnetcdf"
-        ./configure --prefix=$NETCDFF \
-             CFLAGS='-static' FFLAGS=$EXFFLAGS \
-             --disable-shared \
-             --enable-static \
+         setenv LDFLAGS "-L${COMPLIB} -L$HDF5/lib -L$NETCDFC/lib -lnetcdf -lhdf5_hl -lhdf5"
+        ./configure --prefix=$NETCDFF CFLAGS='-static' FFLAGS=$EXFFLAGS --disable-shared --enable-static \
              --disable-zstandard-plugin \
              --enable-fast-install
      endif
@@ -527,7 +580,7 @@ endif
 
 ## **I/O API**
 
-**NOTE:** The following instructions are just an example of compiling [I/O API](https://cjcoats.github.io/ioapi/index.html) and use the configurations that are in consistent with configurations used in compilation of other packages in the entire instruction. The users are strongly recommended to consult [I/O API User Manual](https://cjcoats.github.io/ioapi/AA.html) and its [Tutorial](https://cjcoats.github.io/ioapi/TUTORIAL.html) for more comprehensive information on compilation options.Common issues with compiling I/O API are also discussed in [I/O API Troubleshooting ](https://cjcoats.github.io/ioapi/ERRORS.html) 
+**NOTE:** The following instructions are just an example of compiling [I/O API](https://cjcoats.github.io/ioapi/index.html) and use the configurations that are consistent with configurations used in compilations of other packages in this entire instruction. The users are strongly recommended to consult [I/O API User Manual](https://cjcoats.github.io/ioapi/AA.html) and its [Tutorial](https://cjcoats.github.io/ioapi/TUTORIAL.html) for more comprehensive information on compilation options. Common issues with compiling I/O API are also discussed in [I/O API Troubleshooting ](https://cjcoats.github.io/ioapi/ERRORS.html) 
 
 `cd $MASTERDIR`    
 `git clone https://github.com/cjcoats/ioapi-3.2.git ioapi-3.2` 
@@ -535,7 +588,7 @@ endif
 * Change into `$MASTERDIR/ioapi-3.2`  
 `cd $MASTERDIR/ioapi-3.2`  
 
-**NOTE** This instruction assumes all required software packages are precompiled under `$MASTERDIR/external_software/dependent_libraries`. If this not the case, follow **Installations instructions for required packages** in the subsequent sections.
+**NOTE** This instruction assumes all required software packages are precompiled under `$MASTERDIR/external_software/dependent_libraries`.
  
 * Create `$MASTERDIR/ioapi-3.2/IOAPI.config.csh` with the following content
 ```
@@ -561,65 +614,82 @@ switch ( $#argv )
   case 3:
 endsw
 
- setenv IOAPI_HOME $MASTERDIR/ioapi-3.2.github
- setenv IOAPI_BASE $IOAPI_HOME
- setenv IOAPILIBS  ${IOAPI_HOME}/${BIN}
- setenv IOAPIINCD  ${IOAPI_HOME}/${BIN}
- setenv IOBIN      ${IOAPI_HOME}/${BIN}
+setenv IOAPI_HOME $MASTERDIR/ioapi-3.2
+setenv IOAPI_BASE $IOAPI_HOME
+setenv IOAPILIBS  ${IOAPI_HOME}/${BIN}
+setenv IOAPIINCD  ${IOAPI_HOME}/${BIN}
+setenv IOBIN      ${IOAPI_HOME}/${BIN}
 
- setenv BASEDIR    ${IOAPI_HOME}
- setenv INSTALL    ${IOAPI_HOME}
- setenv LIBINST    ${INSTALL}/${BIN}
- setenv BININST    ${INSTALL}/${BIN}
- setenv CPLMODE    nocpl
- setenv IOAPIDEFS  "-DIOAPI_NCF4"
- setenv PVMINCL
- setenv VERSION    '3.2-${CPLMODE}'
+setenv BASEDIR    ${IOAPI_HOME}
+setenv INSTALL    ${IOAPI_HOME}
+setenv LIBINST    ${INSTALL}/${BIN}
+setenv BININST    ${INSTALL}/${BIN}
+setenv CPLMODE    nocpl
+setenv IOAPIDEFS  "-DIOAPI_NCF4" 
+setenv DEFFLAGS   "-DIOAPI_NCF4=1"
+set VFLAGOPT =  -DVERSION='3.2-nocpl-ncf4' # nocpl mode with netcdf-4 support
+setenv PVMINCL 
+setenv VERSION    '3.2-${CPLMODE}'
 
-## gcc/gfortran compiler
-if ( ${BIN} == 'Linux2_x86_64' || ${BIN} == 'Linux2_x86_64gfortran' ) then
-     setenv compiler gcc
-     source $MASTERDIR/external_software/config_support_softwares.csh $compiler $typlnk
-#    source $MASTERDIR/external_software/config_support_softwares.csh $compiler "dynamic"
-#    setenv dbgflag '-g -fcheck-bounds -fbacktrace -Wsurprising -finit-real=snan -m64'
-     if ( $typlnk == "dynamic" ) then
-        setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
-        setenv foptflg  $EXFFLAGS
-        setenv coptflg  ""
-        setenv ompflg   ""
-        setenv archflg  "-dynamic"
-     endif
+ switch ( ${BIN} )
 
-     if ( $typlnk == "static" ) then
-        setenv NCFLIBS "-L${COMPLIB} -L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz -ldl -lm"
-        setenv lnkext   "_static"
-        setenv foptflg  "-static $EXFFLAGS"
-        setenv coptflg  "-static"
-        setenv ompflg   "-static"
-        setenv archflg  "-static"
-     endif
-endif
+## gcc/gfortran compiler with dynamic linking
+   case 'Linux2_x86_64':
+      source $MASTERDIR/external_software/config_support_softwares.csh gcc dynamic
+      setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+      breaksw
 
-## Intel classic compiler
-if ( ${BIN} == 'Linux2_x86_64ifort' || ${BIN} == 'Linux2_x86_64ifort_mediumdbg' ) then
-     setenv compiler intel
-     source $MASTERDIR/external_software/config_support_softwares.csh $compiler $typlnk
-     if ( $typlnk == "dynamic" ) then
-        setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
-        setenv foptflg  ""
-        setenv coptflg  ""
-        setenv ompflg   "-qopenmp-link=static -shared_intel"
-        setenv archflg  "-Bstatic"
-     endif
+## gcc/gfortran compiler with debug options
+   case 'Linux2_x86_64dbg'
+      source $MASTERDIR/external_software/config_support_softwares.csh gcc dynamic
+      setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+      breaksw
 
-     if ( $typlnk == "static" ) then
-        setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
-        setenv foptflg  "-static"
-        setenv coptflg  "-static"
-        setenv ompflg   "-static"
-        setenv archflg  "-static"
-     endif
-endif
+## gcc/gfortran compiler with static linking
+   case 'Linux2_x86_64_static':
+      source $MASTERDIR/external_software/config_support_softwares.csh gcc static
+      setenv NCFLIBS "-L${COMPLIB} -L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz -ldl -lm"
+      breaksw
+
+## Intel classic compiler with dynamic linking
+    case 'Linux2_x86_64ifort': 
+      source $MASTERDIR/external_software/config_support_softwares.csh intel dynamic
+      setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+      breaksw
+
+## Intel classic compiler with static linking
+    case 'Linux2_x86_64ifort_static':
+      source $MASTERDIR/external_software/config_support_softwares.csh intel static
+      setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+      breaksw
+
+## Intel classic compiler with debug option
+    case 'Linux2_x86_64ifortdbg': 
+      source $MASTERDIR/external_software/config_support_softwares.csh intel dynamic
+      setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+      breaksw
+
+## Intel OneAPI compiler 
+    case 'Linux2_x86_64ifx':
+      source $MASTERDIR/external_software/config_support_softwares.csh ifx dynamic
+      setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz "
+      breaksw
+
+    case 'Linux2_x86_64ifx_static':
+      source $MASTERDIR/external_software/config_support_softwares.csh ifx static
+      setenv NCFLIBS "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
+      breaksw
+
+    case 'Linux2_x86_64ifxdbg':
+      source $MASTERDIR/external_software/config_support_softwares.csh ifx dynamic
+      setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz "
+      breaksw
+ 
+    default:
+      echo "Could not determine compilation option"
+      breaksw
+
+ endsw
 
 ```
 
@@ -634,14 +704,37 @@ setenv NCFCver "netcdf-c-4.9.2"
 
 if ( ! $?MASTERDIR ) setenv MASTERDIR /proj/ie/proj/SMOKE/htran # Defined MASTERDIR if not already defined
 
-# Select either gfortran or intel fortran compiler
- setenv compiler gcc
-#setenv compiler intel
+## Select either gfortran or intel fortran compiler
+#setenv compiler gcc
+setenv compiler intel
+#setenv compiler ifx
 
-if ( $compiler == "gcc" )   setenv BIN Linux2_x86_64       # Using gfortran compiler
-if ( $compiler == "intel" ) setenv BIN Linux2_x86_64ifort  # Using intel fortran compiler (ifort)
+setenv COMPOPT  "debug" # dynamic (default), static or debug
 
-source ./IOAPI.config.csh $BIN  "dynamic"
+if ( ! $?COMPOPT ) setenv COMPOPT "dynamic"
+
+switch ( ${COMPOPT} )
+  case "dynamic":
+    if ( $compiler == "gcc" )     setenv BIN Linux2_x86_64                 # Using gfortran compiler
+    if ( $compiler == "intel" )   setenv BIN Linux2_x86_64ifort            # Using intel fortran compiler (ifort)
+    if ( $compiler == "ifx" )     setenv BIN Linux2_x86_64ifx              # Using intel fortran compiler (ifort)
+    source ./IOAPI.config.csh $BIN  "dynamic"
+    breaksw
+  
+  case "static":
+    if ( $compiler == "gcc" )     echo "gcc compiler is not recommended for static linking"
+    if ( $compiler == "intel" )   setenv BIN Linux2_x86_64ifort_static     # Using intel fortran compiler (ifort)
+    if ( $compiler == "ifx" )     setenv BIN Linux2_x86_64ifx_static       # Using intel OneAPI compiler
+    source ./IOAPI.config.csh $BIN  "static"
+    breaksw
+  
+  case "debug":
+    if ( $compiler == "gcc" )     setenv BIN Linux2_x86_64dbg              # Using gfortran compiler
+    if ( $compiler == "intel" )   setenv BIN Linux2_x86_64ifortdbg         # Using intel fortran compiler (ifort)
+    if ( $compiler == "ifx" )     setenv BIN Linux2_x86_64ifxdbg           # Using intel fortran compiler (ifort)
+    source ./IOAPI.config.csh $BIN  "dynamic"
+    breaksw
+endsw
 
 cd $IOAPI_HOME
 
@@ -673,8 +766,8 @@ SEDCMD = \
 #      ----------   I/O API Build System directory definitions  --------
 
 VERSION    = 3.2-${CPLMODE}
-#BASEDIR    = ${PWD}              # No longer need cause it is defined in $MASTERDIR/ioapi-3.2/IOAPI.config.csh
-#NCFLIBS    = -lnetcdff -lnetcdf  # No longer need cause it is defined in $MASTERDIR/ioapi-3.2/IOAPI.config.csh
+#BASEDIR   = ${PWD}              # No longer need cause it is defined in $MASTERDIR/ioapi-3.2/IOAPI.config.csh
+#NCFLIBS   = -lnetcdff -lnetcdf  # No longer need cause it is defined in $MASTERDIR/ioapi-3.2/IOAPI.config.csh
 IODIR      = $(BASEDIR)/ioapi
 FIXDIR     = $(IODIR)/fixed_src
 HTMLDIR    = $(BASEDIR)/HTML
@@ -694,7 +787,7 @@ configure: #${IODIR}/Makefile ${TOOLDIR}/Makefile
 BASEDIR = IOAPI_BASE
 INSTDIR = LIBINSTALL
 
-IODIR  = ${BASEDIR}/ioapi
+IODIR   = ${BASEDIR}/ioapi
 
 OBJDIR  = ${BASEDIR}/${BIN}
 
@@ -704,34 +797,45 @@ FIXDIR  = ${IODIR}/fixed_src
 
 MAKEINCLUDE.$(BIN)
 
-#DEFINEFLAGS  =                $(ARCHFLAGS) $(PARFLAGS)
+#DEFINEFLAGS =                $(ARCHFLAGS) $(PARFLAGS)
 #DEFINEFLAGS = -DIOAPICPL=1   $(ARCHFLAGS) $(PARFLAGS)
 #DEFINEFLAGS = -DIOAPI_PNCF=1 $(ARCHFLAGS) $(PARFLAGS)
-DEFINEFLAGS = -DIOAPI_NCF4=1 $(ARCHFLAGS) $(PARFLAGS)
+#DEFINEFLAGS = -DIOAPI_NCF4=1 $(ARCHFLAGS) $(PARFLAGS)
 #DEFINEFLAGS = -DIOAPI_PNCF=1 -DIOAPI_NCF4=1 $(ARCHFLAGS) $(PARFLAGS)
+ DEFINEFLAGS = $(DEFFLAGS) $(ARCHFLAGS) $(PARFLAGS) # $DEFFLAGS defined in IOAPI.config.csh
 
 #VFLAG  = -DVERSION='3.2-cpl'
 #VFLAG  = -DVERSION='3.2-cpl-mpi'
 #VFLAG  = -DVERSION='3.2-cpl-ncf4'
 #VFLAG  = -DVERSION='3.2-cpl-ncf4-mpi'
 #VFLAG  = -DVERSION='3.2-nocpl-mpi'
-VFLAG  = -DVERSION='3.2-nocpl-ncf4'
+#VFLAG  = -DVERSION='3.2-nocpl-ncf4'
 #VFLAG  = -DVERSION='3.2-nocpl-ncf4-mpi'
 #VFLAG   = -DVERSION='3.2-nocpl'
+ VFLAG  = $(VFLAGOPT) # Use $VFLAGOPT defined in IOAPI.config.csh
 
 CFLAGS = $(DEFINEFLAGS) $(COPTFLAGS) $(VFLAG)
 FFLAGS = $(DEFINEFLAGS) $(FOPTFLAGS) $(OMPFLAGS) $(ARCHFLAGS) -I${IODIR}
 ARFLAGS = rsv
+
+## Keep the remaining of this script unchanged
 ```
 
-**NOTE for using Intel Fortran Compiler**
-* Intel® C++ Compiler Classic (icc) is removed in the oneAPI 2024.0 release ([see this link](https://community.intel.com/t5/Intel-Fortran-Compiler/REMOVAL-NOTICE-Intel-C-Compiler-Classic/td-p/1545805)). See instructions for using intel oneAPI in the bellow optional sections.
-* Modify the $MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifort as follow:
+Depending on the selected compiler (e.g., gcc or intel) and linking mode (dynamic or static), a corresponding value for environmental $BIN is defined by `compile.ioapi.csh` (e.g., `Linux2_x86_64`, `Linux2_x86_64dbg`, `Linux2_x86_64ifort`, `Linux2_x86_64ifortdbg`, `Linux2_x86_64ifort_static`). A corresponding `${IOAPI_HOME}/ioapi/Makeinclude.${BIN}` will be used for I/O API compilation. Makeinclude.${BIN} are provided with I/O API source package except for those with `_static` extension.
+
+To compile I/O API with static linking, first make a copy of the corresponding provided `Makeinclude`, for example:
+`cp ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifort  ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifort_static`
+or
+`cp ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifx    ${IOAPI_HOME}/ioapi/Makeinclude.Linux2_x86_64ifx_static`
+
+then modify the `Makeinclude.*_static` file for static linking as follows:
+
+* For classic Intel Fortran Compiler, modify the `$MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifort_static` as follow:
 ```
 AR   = ar
 CC   = icc
 CXX  = icpc
-FC   = ifort -auto -warn notruncated_source
+FC   = ifort -auto -warn notruncated_source -Bstatic -static-intel
 M4   = m4
 LINK = $(CC)
 
@@ -739,7 +843,7 @@ LINK = $(CC)
 MODI = -I
 E132 = -extend-source 132
 
-  MFLAGS  = -traceback                                          # generic
+  MFLAGS  = -traceback -static                                  # generic
 # MFLAGS  = -traceback -msse4.1 -xSSE4.1                        # penryn
 # MFLAGS  = -traceback -mavx2   -xAVX    -march=corei7-avx      # SandyBridge
 # MFLAGS  = -traceback -mavx    -xAVX2   -march=corei7-avx2     # Haswell
@@ -748,11 +852,11 @@ E132 = -extend-source 132
 #OMPFLAGS  = -openmp      # for Intel compilers, version 15 or earlier
 #OMPLIBS   = -openmp
  OMPFLAGS  = -qopenmp
- OMPLIBS   = -qopenmp ${ompflg}
+ OMPLIBS   = -qopenmp -qopenmp-link=static -static-intel
 
-COPTFLAGS = -O3 ${MFLAGS} ${coptflg} ${dbgflg}
+COPTFLAGS = -O3 ${MFLAGS}
 FOPTFLAGS = -O3 -unroll -stack_temps -safe_cray_ptr \
-  -convert big_endian -assume byterecl  ${MFLAGS} ${foptflg}
+  -convert big_endian -assume byterecl  ${MFLAGS}
 FPPFLAGS  = -DF90=1
 FSFLAGS   = -save
 ARCHFLAGS = \
@@ -762,51 +866,55 @@ ARCHFLAGS = \
  -DIOAPI_NO_STDOUT=1 \
  -DAVOID_FLUSH=1 -DBIT32=1
 PARFLAGS  =
-ARCHLIB   = ${archflg} # -Bstatic
+ARCHLIB   = -Bstatic
 
-##No change to the remaining lines
+## No change to the remaining lines
 ```
 
-**NOTE for using gfortran compiler**
-* Executable files compiled with gfortran always check for version of glibc on the OS system upon execution, and will crash if there is discrepancy in glibc version the files were compiled with and the one the OS system that they are executed on. This practice makes gfortran-compiled executable files not portable (i.e., files compiled on one system can not be executed on another system). For portability, intel fortran compiler is recommended.
-* Modify the $MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64 as follow:
+* For Intel OneAPI Compiler, modify the `$MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifx_static` as follow:
 ```
 AR   = ar
-CC   = gcc
-CXX  = g++
-FC   = gfortran
+CC   = icx
+CXX  = icpx
+FC   = ifx -auto -warn notruncated_source -Bstatic -static-intel
 M4   = m4
 LINK = $(CC)
 
 ## Module-include-directory command
 MODI = -I
-E132 = -ffixed-line-length-132
+E132 = -extend-source 132
 
-MFLAGS    = -ffast-math -funroll-loops -m64 #  -Wall -Wsurprising -march=native -mtune=native
+  MFLAGS  = -traceback -static -march=x86-64-v3                 # generic
+# MFLAGS  = -traceback -axCORE-AVX2,COMMON-AVX512               # generic
+# MFLAGS  = -traceback -msse4.1 -xSSE4.1                        # penryn
+# MFLAGS  = -traceback -mavx2   -xAVX    -march=corei7-avx      # SandyBridge
+# MFLAGS  = -traceback -mavx    -xAVX2   -march=corei7-avx2     # Haswell
+# MFLAGS    = -traceback -xHost                                 # this-machine
 
-OMPFLAGS  = -fopenmp
-OMPLIBS   = -fopenmp ${ompflg}
-COPTFLAGS = -O3 ${coptflg} ${MFLAGS}
-FOPTFLAGS = -O3 $(foptflg) ${MFLAGS}
+OMPFLAGS  = -qopenmp
+OMPLIBS   = -qopenmp -qopenmp-link=static -static-intel
+
+COPTFLAGS = -O3 ${MFLAGS}
+FOPTFLAGS = -O3 -unroll -stack-temps -safe-cray-ptr \
+  -convert big_endian -assume byterecl  ${MFLAGS}
 FPPFLAGS  = -DF90=1
-FSFLAGS   = -fno-automatic
+FSFLAGS   = -save
 ARCHFLAGS = \
  -DAUTO_ARRAYS=1 \
  -DF90=1 -DFLDMN=1 \
  -DFSTR_L=int \
  -DIOAPI_NO_STDOUT=1 \
- -DNEED_ARGS=1
+ -DAVOID_FLUSH=1 -DBIT32=1
 PARFLAGS  =
-ARCHLIB   = ${archflg} -L/usr/lib64 -lm -lpthread -lc
-
-M4DEFFILE = $(PVM_ROOT)/conf/$(PVM_ARCH).m4
-PVMLIBS   = # -lpvm3
+ARCHLIB   = -Bstatic
+## No change to the remaining lines
 ```
 
-**Now compile IOAPI**     
+**Now compile I/O API**     
 `chmod 755 $MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
 `$MASTERDIR/ioapi-3.2/compile.ioapi.csh`  
 
+The compiled I/O API executables and library should be compiled to $MASTERDIR/ioapi-3.2/${BIN} 
 
 ## **SMOKE**
 * Clone latest release version of SMOKE (version 5.0 at the time of this instruction) from CMAS center   
