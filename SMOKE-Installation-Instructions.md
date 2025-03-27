@@ -481,11 +481,7 @@ make uninstall
 endif
 
 if ( $RUN_TYPE == "make" ) then
-if ( $compiler == 'mpiifx' || $compiler == 'mpifort' ) then
-	make -j8 all #>& log.$RUN_TYPE
-else
-	make all #>& log.$RUN_TYPE
-endif
+make all #>& log.$RUN_TYPE
 endif
 
 if ( $RUN_TYPE == "make_check" ) then
