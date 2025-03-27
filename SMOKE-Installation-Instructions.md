@@ -105,10 +105,7 @@ endsw
  if ( ! $?HDF5ver )  setenv HDF5ver "hdf5-1.14.3" # Update version number as needed
  setenv HDF5 $AUXILIARY/${HDF5ver}
 
- if ( ! $?PNCFver ) setenv PNCFver "pnetcdf-1.14.0"
- setenv PNETCDF   $AUXILIARY/${PNCFver}  # Update version number as needed
-
-if ( ! $?NCFFver ) setenv NCFFver "netcdf-fortran-4.6.1" # Update version number as needed
+ if ( ! $?NCFFver ) setenv NCFFver "netcdf-fortran-4.6.1" # Update version number as needed
  setenv NETCDFF   $AUXILIARY/${NCFFver} 
 
  if ( ! $?NCFCver ) setenv NCFCver "netcdf-c-4.9.2" # Update version number as needed
