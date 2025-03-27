@@ -33,11 +33,11 @@ switch ( $#argv )
 breaksw
    case 1:
       setenv compiler    "$argv[1]"
-      setenv lnktyp     "dynamic"      # Assume dynamic linking by default
+      setenv lnktyp      "dynamic"      # Assume dynamic linking by default
 breaksw
    case 2:
       setenv compiler    "$argv[1]"
-      setenv lnktyp     "$argv[2]"
+      setenv lnktyp      "$argv[2]"
 breaksw
    case 3:
       echo "SCRIPT ERROR: too many input arguments. Abort!"
@@ -80,7 +80,7 @@ switch ( ${compiler} )
      setenv EXFFLAGS 
      breaksw
 
-  case 'ifx': ## Intel OneAPI compiler
+  case 'ifx': ## Intel oneAPI compiler
 #    module load intel/2024.1.0
 #    source $MASTERDIR/external_software/intel_oneapi/install/setvars.csh
      setenv CC icx
@@ -119,7 +119,6 @@ if ( ! $?NCFFver ) setenv NCFFver "netcdf-fortran-4.6.1" # Update version number
 
  if ( ! $?SZLIBver ) setenv SZLIBver "szip-2.1.1"   # Update version number as needed
  setenv SZIP      $AUXILIARY/${SZLIBver}
-
 ```
 
 ### **ZLIB**
@@ -669,7 +668,7 @@ setenv VERSION    '3.2-${CPLMODE}'
       setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz"
       breaksw
 
-## Intel OneAPI compiler 
+## Intel oneAPI compiler 
     case 'Linux2_x86_64ifx':
       source $MASTERDIR/external_software/config_support_softwares.csh ifx dynamic
       setenv NCFLIBS  "-L${NETCDFF}/lib -L${NETCDFC}/lib -L${HDF5}/lib -L${SZIP}/lib -L${ZLIB}/lib -Wl,-rpath,${COMPLIB}:${NETCDFF}/lib:${NETCDFC}/lib:${HDF5}/lib:${SZIP}/lib:${ZLIB}/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lsz "
@@ -724,7 +723,7 @@ switch ( ${COMPOPT} )
   case "static":
     if ( $compiler == "gcc" )     echo "gcc compiler is not recommended for static linking"
     if ( $compiler == "intel" )   setenv BIN Linux2_x86_64ifort_static     # Using intel fortran compiler (ifort)
-    if ( $compiler == "ifx" )     setenv BIN Linux2_x86_64ifx_static       # Using intel OneAPI compiler
+    if ( $compiler == "ifx" )     setenv BIN Linux2_x86_64ifx_static       # Using intel oneAPI compiler
     source ./IOAPI.config.csh $BIN  "static"
     breaksw
   
@@ -830,7 +829,7 @@ or
 
 then modify the `Makeinclude.*_static` file for static linking as follows:
 
-* For classic Intel Fortran Compiler, modify the `$MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifort_static` as follow:
+* For classic Intel Fortran Compiler, modify the `$MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifort_static`:
 ```
 AR   = ar
 CC   = icc
@@ -871,7 +870,7 @@ ARCHLIB   = -Bstatic
 ## No change to the remaining lines
 ```
 
-* For Intel OneAPI Compiler, modify the `$MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifx_static` as follow:
+* For Intel oneAPI Compiler, modify the `$MASTERDIR/ioapi-3.2/ioapi/Makeinclude.Linux2_x86_64ifx_static`:
 ```
 AR   = ar
 CC   = icx
@@ -917,161 +916,109 @@ ARCHLIB   = -Bstatic
 The compiled I/O API executables and library should be compiled to $MASTERDIR/ioapi-3.2/${BIN} 
 
 ## **SMOKE**
-* Clone latest release version of SMOKE (version 5.0 at the time of this instruction) from CMAS center   
+* Clone latest release version of SMOKE (version 5.1 at the time of this instruction) from CMAS center   
 `cd $MASTERDIR`    
-`git clone https://github.com/CEMPD/SMOKE.git SMOKE_v5.0` 
-* Create `$MASTERDIR/SMOKE_v5.0/SMOKE_INSTALL.config.csh` with content
+`git clone https://github.com/CEMPD/SMOKE.git SMOKE_v5.1` 
+* Create `$MASTERDIR/SMOKE_v5.1/SMOKE_INSTALL.config.csh` with content
+```
+#!/bin/csh
+
+setenv SMK_HOME $MASTERDIR/SMOKE_v5.1 
+
+unsetenv BIN
+
+switch ( $#argv )
+  case 0:
+     echo "SCRIPT ERROR: BIN parameter <Linux2_x86_64ifort|Linux2_x86_64> must be set"
+     exit(1)
+     breaksw
+  case 1:
+     setenv BIN $argv[1]
+     breaksw
+  default:
+     setenv BIN Linux2_x86_64ifx
+     breaksw
+endsw
+
+#> source IOAPI config to get same variable $BIN and libraries that were used to compile IOAPI
+source ${MASTERDIR}/ioapi-3.2/IOAPI.config.csh $BIN 
+```
+
+* Modify `$MASTERDIR/SMOKE_v5.1/src/Makeinclude` as follow (**NOTE**: select EFLAG value for corresponding compiler and with or without debug options)
+```
+BASEDIR = ${SMK_HOME}/src
+INCDIR  = ${BASEDIR}/inc
+OBJDIR  = ${SMK_HOME}/${BIN}
+
+IOBASE  = ${IOAPI_HOME}
+IODIR   = ${IOBASE}/ioapi
+IOBIN   = ${IOBASE}/${BIN}
+IOINC   = ${IODIR}/fixed_src
+
+#INSTDIR = ${SMK_HOME}/${BIN}
+
+##  Architecture dependent stuff
+
+include ${IODIR}/Makeinclude.${BIN}
+
+F90 = $(FC)
+
+IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}  ${NCFINCS}  
+
+## Select corresponding for compiler and with or without debug options 
+EFLAG = -extend-source 132 -zero                      #  For classic Intel Fortran or Intel oneAPI without debug
+                                                      #  e.g., BIN = Linux2_x86_64ifort, Linux2_x86_64ifx_static, Linux2_x86_64ifx 
+#EFLAG = -ffixed-line-length-132  -fno-backslash      #  For GNU Fortran; avoid using -march=native which is optimized for local machine
+                                                      # e.g., BIN = Linux2_x86_64
+#EFLAG =  -g -O0 -C -debug-parameters all -ftrapuv -check bounds -check uninit -check noarg_temp_created -stack-temps -safe-cray-ptr -traceback -fpe0 -debug full -fp-stack-check -extend-source 132 -zero #  Classic Intel Fortran with debug, BIN = Linux2_x86_64ifortdbg
+#EFLAG = -g -O0 -traceback -debug full -extend-source 132 -zero -debug-parameters all -init=snan,arrays -stack-temps -safe-cray-ptr #  Intel oneAPI Fortran with debug, BIN = Linux2_x86_64ifxdbg
+#EFLAG = -g -Og -ffixed-line-length-132 -fbacktrace -fno-backslash -fcheck=all -Wall -Wsurprising -fbounds-check -finit-real=snan -m64 #  GNU   Fortran with debug; BIN = Linux2_x86_64dbg
+
+FFLAGS  = ${IFLAGS} ${EFLAG} ${DEFINEFLAGS} ${PARFLAGS} ${FOPTFLAGS} ${ARCHFLAGS}
+
+LDFLAGS = ${IFLAGS} ${DEFINEFLAGS} ${ARCHFLAGS}
+
+ARFLAGS = rv
+
+SMKLIB = -L${OBJDIR} -lsmoke
+
+IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS}
+
+## No other changes to remaining lines
+```
+
+* Create `$MASTERDIR/SMOKE_v5.1/compile.SMOKE.csh` with content   
 ```
 #!/bin/tcsh
 
- setenv SMK_HOME $MASTERDIR/SMOKE_v5.0 
-#setenv BIN Linux2_x86_64       # if using gfotran
- setenv BIN Linux2_x86_64ifort  # if using intel fortran
- #> source IOAPI config to get same variable $BIN and libraries that were used to compile IOAPI
-source $MASTERDIR/ioapi-3.2/IOAPI.config.csh $BIN "dynamic" # source IOAPI config to get same variable $BIN and libraries 
+#source ./SMOKE_INSTALL.config.csh Linux2_x86_64ifortdbg
+#source ./SMOKE_INSTALL.config.csh Linux2_x86_64ifx_static
+#source ./SMOKE_INSTALL.config.csh Linux2_x86_64dbg
+#source ./SMOKE_INSTALL.config.csh Linux2_x86_64
+#source ./SMOKE_INSTALL.config.csh Linux2_x86_64ifx
+#source ./SMOKE_INSTALL.config.csh Linux2_x86_64ifort_static
+source ./SMOKE_INSTALL.config.csh Linux2_x86_64ifort
 
-setenv dbgflg "-debug -check bounds" # use debug flags if needed
-if ( $lnktyp == "dynamic" ) then
-   setenv extralnk '-Bdynamic'
-   setenv extraflg ''
-endif
-if ( $lnktyp == "static" ) then
-   setenv extralnk '-Bstatic -static-intel'
-   setenv extraflg '-qopenmp-link=static -static-intel'
-endif
-
-```
-* `cd $MASTERDIR/SMOKE_v5.0`
-* Create `$MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh` with content   
-```
-#!/bin/tcsh
-
- source ./SMOKE_INSTALL.config.csh
-
- mkdir -p $SMK_HOME/$BIN
-
-#> Before compiling, update Makeinclude with the following:
+#> NOTE: Before compiling, update Makeinclude with the following:
 #          point INSTDIR to correct path
 #          point BASEDIR to correct path
 #          point IOBASE to correct path
 #          OBJDIR to correct path
-#          EFLAG to correct compiler. eg., INtel, GNU, PGI
+#          EFLAG to correct compiler. eg., Intel, GNU, with other without debug option
 
+mkdir -p $SMK_HOME/$BIN
 cd $SMK_HOME/src
-make clean # Optional, only needed if changes were made to SMOKE program and need a clean re-compile 
-make all # >& $SMK_HOME/LOG.compile.$BIN
+#make clean # Optional, only needed if changes were made to SMOKE program and need a clean re-compile 
+make all >& $SMK_HOME/LOG.compile.$BIN
+
+#rm -rf $INSTDIR/*.o $INSTDIR/*.a $INSTDIR/*.mod
 ```
 
-* If using intel compiler, modify `$MASTERDIR/SMOKE_v5.0/src/Makeinclude` as follow
-```
-BASEDIR = ${SMK_HOME}/src
-INCDIR  = ${BASEDIR}/inc
-OBJDIR  = ${SMK_HOME}/${BIN}
-
-IOBASE  = ${IOAPI_HOME}
-IODIR   = ${IOBASE}/ioapi
-IOBIN   = ${IOBASE}/${BIN}
-IOINC   = ${IODIR}/fixed_src
-
-INSTDIR = ${SMK_HOME}/${BIN}
-
-##  Architecture dependent stuff
-
-include ${IODIR}/Makeinclude.${BIN}
-
-F90 = $(FC)
-
- IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN} -traceback      #  Intel, Absoft, Pathscale, UNIX Fortran
-# IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}                #  GNU   Fortran
-# IFLAGS = -I${IOINC} -I${INCDIR} -M${IOBIN}                #  Sun   Fortran
-# IFLAGS = -I${IOINC} -I${INCDIR} -module ${OBJDIR} -module ${IOBIN}    #  PGI Fortran:  order *important*
-
- EFLAG = -extend-source 132 -zero ${extralnk} ${dbgflg} #  Intel Fortran
-# EFLAG = -ffixed-line-length-132  -fno-backslash       #  GNU   Fortran
-# EFLAG = -Mextend -Mbackslash                          #  PGI Fortran
-# EFLAG = -e                                            #  Sun   Fortran
-# EFLAG = -W132                                         #  Absoft   Fortran
-
-FFLAGS  = ${IFLAGS} ${EFLAG} ${DEFINEFLAGS} ${PARFLAGS} ${FOPTFLAGS} ${ARCHFLAGS}
-
-LDFLAGS = ${IFLAGS} ${DEFINEFLAGS} ${ARCHFLAGS}
-
-ARFLAGS = rv
-
-SMKLIB = -L${OBJDIR} -lsmoke
-
-########  netCDF-4 needs "-lnetcdff -lnetcdf":
-
-# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf ${PVMLIBS}
-# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf  
-  IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS} 
-```
-
-
-* If using gfortran compiler, modify `$MASTERDIR/SMOKE_v5.0/src/Makeinclude` as follow
-```
-BASEDIR = ${SMK_HOME}/src
-INCDIR  = ${BASEDIR}/inc
-OBJDIR  = ${SMK_HOME}/${BIN}
-
-IOBASE  = ${IOAPI_HOME}
-IODIR   = ${IOBASE}/ioapi
-IOBIN   = ${IOBASE}/${BIN}
-IOINC   = ${IODIR}/fixed_src
-
-INSTDIR = ${SMK_HOME}/${BIN}
-
-##  Architecture dependent stuff
-
-include ${IODIR}/Makeinclude.${BIN}
-
-F90 = $(FC)
-
-# IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}                #  Intel, Absoft, Pathscale, UNIX Fortran
- IFLAGS = -I${IOINC} -I${INCDIR} -I${IOBIN}                #  GNU   Fortran
-# IFLAGS = -I${IOINC} -I${INCDIR} -M${IOBIN}                #  Sun   Fortran
-# IFLAGS = -I${IOINC} -I${INCDIR} -module ${OBJDIR} -module ${IOBIN}    #  PGI Fortran:  order *important*
-
-# EFLAG = -extend-source 132 -zero                      #  Intel Fortran
- EFLAG = -ffixed-line-length-132  -fno-backslash -fcheck=all -Wall -ffast-math -funroll-loops #  GNU   Fortran
-# EFLAG = -Mextend -Mbackslash                          #  PGI Fortran
-# EFLAG = -e                                            #  Sun   Fortran
-# EFLAG = -W132                                         #  Absoft   Fortran
-
-FFLAGS  = ${IFLAGS} ${EFLAG} ${DEFINEFLAGS} ${PARFLAGS} ${FOPTFLAGS} ${ARCHFLAGS}
-
-LDFLAGS = ${IFLAGS} ${DEFINEFLAGS} ${ARCHFLAGS}
-
-ARFLAGS = rv
-
-SMKLIB = -L${OBJDIR} -lsmoke
-
-########  netCDF-4 needs "-lnetcdff -lnetcdf":
-
-# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf ${PVMLIBS}
-# IOLIB = -L$(IOBIN) -lioapi -lnetcdff -lnetcdf  
-IOLIB = -L$(IOBIN) -lioapi ${NCFLIBS} 
-```
 **Now compile SMOKE**     
-`chmod 755 $MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh`  
-`$MASTERDIR/SMOKE_v5.0/compile.SMOKE.csh`  
+`chmod 755 $MASTERDIR/SMOKE_v5.1/compile.SMOKE.csh`  
+`$MASTERDIR/SMOKE_v5.1/compile.SMOKE.csh`  
 
-
-
-
-### **OPTIONAL: Intel OneAPI installation and settings**
-Obtain and install [Intel oneAPI Base Toolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit-download.html?operatingsystem=linux&distributions=offline) and [Intel HPC Toolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/hpc-toolkit-download.html?operatingsystem=linux&distributions=offline) following instructions provided by Intel (Offline Installer is recommended)
-
-In all of the instructions above and where intel compiler is applied, replace "icc" with "icx" and "icpc" with "icpx" (As of Intel HPC Toolkit 2024.1.0, classic fortran compiler "ifort" is still supported but it will be replaced by "ifx" in future versions).
-
-One modification needed for compiling IOAPI: add stdlib.h header to $MASTERDIR/ioapi-3.2/ioapi/sortic.c so that it would look like:   
-
-```
-#include  <string.h>  
-#include  <stdint.h>  
-#include "parms3.h"  
-#include  <stdlib.h>  
-```
+SMOKE 5.1 executables and libraries should be compiled in $MASTERDIR/SMOKE_v5.1/${BIN}
 
 
 
