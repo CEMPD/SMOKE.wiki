@@ -63,8 +63,6 @@ _**`ioapi`**_
 
 ### Case-specific directories
 
-[discuss types of files in each sub-directory]
-
 **2020ha2_cb6_20k**
 * _inputs_: contains emission inventories for the year 2020 including national CEMS emissions, nonroad inventories and onroad activity data, and point and nonpoint inventories
 * _intermed_: contains intermediate output files and log files from SMOKE core programs 
@@ -73,15 +71,77 @@ _**`ioapi`**_
 * _scripts_: contains directory_definitions.csh, helper files and SMOKE running scripts for nonpoint, point, biogenic and onroad sectors
 * _smoke_out_: contains SMOKE output files for point and merged files from mrggrd for nonpoint source sectors. The output files are grouped by model domain and chemistry mechanism
 
-## Customizing directory_definitions.csh for new system
+## Example for obtaining and setup U.S. EPA's EMP 2020 on new system
+* Specify top level directory `INSTALL_DIR` and download EMP
+```
+setenv INSTALL_DIR /proj/ie/proj/SMOKE/platform_2020ha2
+mkdir -p $INSTALL_DIR
+cd $INSTALL_DIR
+
+# Download entire EMP 2020 to $INSTALL_DIR/gaftp.epa.gov 
+wget --no-check-certificate --no-parent -r "https://gaftp.epa.gov/Air/emismod/2020/"
+
+# Run scripts and input files are often compressed to zip file. Unzip them
+cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020
+unzip smoke_2020_platform_core_22sep2023.zip
+
+cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions
+unzip "*.zip" # Unzip all zipped file
+
+# Link or move directories for better management
+cd $INSTALL_DIR
+ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020ha2_cb6_20k $INSTALL_DIR/
+ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ancillary_data/ge_dat $INSTALL_DIR/ge_dat
+ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/smoke5.0 $INSTALL_DIR/
+ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ioapi $INSTALL_DIR/
+ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions/2020ha2_cb6_20k/inputs $INSTALL_DIR/2020ha2_cb6_20k/
+```
+
+* Obtain MCIP files for EMP 2020 using the above instruction and put into `$INSTALL_DIR/met 
+
+## Customizing `directory_definitions.csh` for new system
+```
+vi $INSTALL_DIR/2020ha2_cb6_20k/scripts/directory_definitions.csh
+```
+
 In the following are list of variables of which value need to be changed in order to run EPA's EMP or adapting EMP for a new modeling study on a new system
-* **`INSTALL_DIR`**: [e.g., `/proj/ie/proj/SMOKE/platform_2020ha2`] Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke5.0, ioapi
+
+* **`INSTALL_DIR`**: Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke5.0, ioapi
+```
+setenv INSTALL_DIR "/proj/ie/proj/SMOKE/platform_2020ha2"
+```
 * **`MET_ROOT`**: Location of MCIP input files (also see note on `ASSIGNS_FILE`)
+```
+setenv MET_ROOT "/proj/ie/proj/SMOKE/platform_2020ha2/met"
+```
+
 * **`CASE`**: Specifies top-level directory where SMOKE input and output files located in. If replicating EPA's EMP, value of `CASE` should not be changed (e.g., "2020ha2_cb6_20k").
-* **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed (e.g., "12US1_459X299"). 
-* (Optional) **`SMOKE_LOCATION`**: By default, SMOKE uses pre-compiled executables under `INSTALL_DIR/smk${smkversion}/Linux2_x86_64ifort` in which variable `smk${smkversion}` is defined by `ASSIGNS_FILE` based on setting of ${MODEL_LABEL} in `directory_definitions.csh`. Specifying `SMOKE_LOCATION` to use a customized SMOKE executable on the current system.
-* (Optional) **`IOAPI_LOCATION`**: By default, SMOKE uses pre-compiled IOAPI executables under `INSTALL_DIR/ioapi`. Specifying `IOAPI_LOCATION` to use a customized IOAPI executable on the current system.
-* **`ASSIGNS_FILE`**: Path to ASSIGNS_FILE should not be changed. However, certain modifications may need to be made to `ASSIGNS_FILE` for SMOKE to recognize MCIP input files. Generally speaking, the `ASSIGNS_FILE` utilizes Linux command to infer filename of MCIP input files from the episode date, but the inferred file naming may not match the input files (e.g., `GRIDCRO2D.12US1.35L.YYYYMMDD.nc` vs `GRIDCRO2D.12US1.35L.YYMMDD.ncf`)
+```
+setenv CASE "2020ha2_cb6_20k"
+```
+
+* **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed (e.g., "12US1_459X299").
+```
+setenv REGION "Continental US 12km large"
+setenv REGION_ABBREV "12US1" # affects filename labeling
+setenv REGION_IOAPI_GRIDNAME "12US1_459X299" # should match GRIDDESC
+```
+
+* **`ASSIGNS_FILE`**: Should not be changed. The content of $ASSIGNS_FILE also should not be changed except for filename pattern of MCIP files if not match the filenames in `$INSTALL_DIR/met`. Generally speaking, the `ASSIGNS_FILE` utilizes Linux command to infer filename of MCIP input files from the episode date, but the inferred file naming may not match the input files (e.g., `GRIDCRO2D.12US1.35L.YYYYMMDD.nc` vs `GRIDCRO2D.12US1.35L.YYMMDD.ncf`)
+
+* **`MODEL_LABEL`**: This variable should not be changed. The `$ASSIGNS_FILE` use value of `$MODEL_LABEL` to infer location of SMOKE executable files (e.g., `$INSTALL_DIR/smk5.0/Linux2_x86_64ifort`) and other EMP helper scripts.
+
+* (Optional) **`SMOKE_LOCATION`**: By default, SMOKE uses pre-compiled executables provided with the EMP (e.g., executables in `$INSTALL_DIR/smk5.0/Linux2_x86_64ifort`. However, these executables were compiled specifically for EPA's system and may not work on the new system. Specifying `SMOKE_LOCATION` to use a customized SMOKE executable on the new system.
+```
+setenv SMOKE_LOCATION /proj/ie/proj/SMOKE/SMOKE_INSTALL/Linux2_x86_64ifort
+```
+
+* (Optional) **`IOAPI_LOCATION`**: By default, SMOKE uses pre-compiled I/O API executables under `$INSTALL_DIR/ioapi`. Similarly to SMOKE pre-compiled executables, the I/O API may not work on the new system. Specifying `IOAPI_LOCATION` to use a customized IOAPI executable on the new system.
+```
+setenv IOAPI_LOCATION /proj/ie/proj/SMOKE/htran/ioapi-3.2/Linux2_x86_64ifort
+```
+ 
+* Settings of other variables should not be changed
 * Settings of `EMF`* variables are not relevant on non-EPA system and could be ignored 
 
 
