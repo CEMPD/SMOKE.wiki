@@ -97,9 +97,9 @@ ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ioapi $INSTALL_DIR/
 ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions/2020ha2_cb6_20k/inputs $INSTALL_DIR/2020ha2_cb6_20k/
 ```
 
-* Obtain MCIP files for EMP 2020 using the above instruction and put into `$INSTALL_DIR/met 
+* Obtain MCIP files for EMP 2020 using the above instruction and put into `$INSTALL_DIR/met` 
 
-## Customizing `directory_definitions.csh` for new system
+## Customizing _`directory_definitions.csh`_ for new system
 ```
 vi $INSTALL_DIR/2020ha2_cb6_20k/scripts/directory_definitions.csh
 ```
@@ -115,12 +115,12 @@ setenv INSTALL_DIR "/proj/ie/proj/SMOKE/platform_2020ha2"
 setenv MET_ROOT "/proj/ie/proj/SMOKE/platform_2020ha2/met"
 ```
 
-* **`CASE`**: Specifies top-level directory where SMOKE input and output files located in. If replicating EPA's EMP, value of `CASE` should not be changed (e.g., "2020ha2_cb6_20k").
+* **`CASE`**: Specifies top-level directory where SMOKE input and output files located in. If replicating EPA's EMP, value of `CASE` should not be changed.
 ```
 setenv CASE "2020ha2_cb6_20k"
 ```
 
-* **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed (e.g., "12US1_459X299").
+* **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed.
 ```
 setenv REGION "Continental US 12km large"
 setenv REGION_ABBREV "12US1" # affects filename labeling
