@@ -83,15 +83,22 @@ wget --no-check-certificate --no-parent -r "https://gaftp.epa.gov/Air/emismod/20
 
 # Run scripts and input files are often compressed to zip file. Unzip them
 cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020
-unzip smoke_2020_platform_core_22sep2023.zip
+unzip smoke_2020_platform_core_22sep2023.zip                      # EMP run scripts 
 
-cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions
+cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions      # Emission input files by source sectors
 unzip "*.zip" # Unzip all zipped file
+
+cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ancillary_data     # ancillary data ($GE_DAT)
+unzip "*.zip"
+
+cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/spatial_surrogates # Spatial surrogates
+unzip "*.zip"
 
 # Link or move directories for better management
 cd $INSTALL_DIR
 ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020ha2_cb6_20k $INSTALL_DIR/
 ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ancillary_data/ge_dat $INSTALL_DIR/ge_dat
+ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/spatial_surrogates/ge_dat/gridding/surrogates $INSTALL_DIR/ge_dat/gridding/
 ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/smoke5.0 $INSTALL_DIR/
 ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ioapi $INSTALL_DIR/
 ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions/2020ha2_cb6_20k/inputs $INSTALL_DIR/2020ha2_cb6_20k/
