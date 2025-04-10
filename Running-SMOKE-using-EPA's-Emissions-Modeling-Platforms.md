@@ -75,7 +75,7 @@ _**`ioapi`**_
 
 ## Customizing directory_definitions.csh for new system
 In the following are list of variables of which value need to be changed in order to run EPA's EMP or adapting EMP for a new modeling study on a new system
-* **`INSTALL_DIR`**: Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke5.0, ioapi
+* **`INSTALL_DIR`**: [e.g., `/proj/ie/proj/SMOKE/platform_2020ha2`] Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke5.0, ioapi
 * **`MET_ROOT`**: Location of MCIP input files (also see note on `ASSIGNS_FILE`)
 * **`CASE`**: Specifies top-level directory where SMOKE input and output files located in. If replicating EPA's EMP, value of `CASE` should not be changed (e.g., "2020ha2_cb6_20k").
 * **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed (e.g., "12US1_459X299"). 
