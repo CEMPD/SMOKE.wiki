@@ -53,7 +53,7 @@ In the following are list of variables of which value need to be changed in orde
 * **`INSTALL_DIR`**: Path to top-level directory where the EMP packages are downloaded to.
 * **`MET_ROOT`**: Location of MCIP input files (also see note on `ASSIGNS_FILE`)
 * **`CASE`**: Specifies a specific emission scenarios in an EMP. For example, the 2020 EMP has `2020ha2_cb6_20k` for base year 2020; the 2022v1 EMP has `2022hc_cb6_22m` for base year 2022 and `2026hc_cb6_22m` for future year 2026 and so on.
-* **`PROJECT_ROOT`**: Typically defined as $INSTALL_DIR and should not be changed; specifies top-level directory where `$CASE` and other directories are located in (see note on **_Directory Structure_**)
+* **`PROJECT_ROOT`**: Typically defined as $INSTALL_DIR and should not be changed; specifies top-level directory where `$CASE` and other directories are located in (see note on [Directory Structure](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA's-Emissions-Modeling-Platforms#directory-structure))
 * **`CASE_ROOT`**: Typically defined as $PROCASE_ROOT/$CASE and should not be changed; specifies directory where SMOKE input and output files located in.
 * **`REGION_ABBREV`**: Specifies model grid ID used in output filename labeling
 * **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `$GRIDDESC` (which defined in EMP run script) 
@@ -73,9 +73,9 @@ setenv IOAPI_LOCATION /proj/ie/proj/SMOKE/htran/ioapi-3.2/Linux2_x86_64ifort
 
 ## Directory Structure
 
-Using the 2020 EMP as an example, after installation, the INSTALL_DIR contains the following directories:
+The following are typical directory structure under `$INSTALL_DIR` which is the top-level directory where the EMP should be downloaded to:
 
-_**`2020ha2_cb6_20k`**_
+_**`CASE`**_ (e.g., `2020ha2_cb6_20k`)
 * This directory contains the input inventories and run scripts for the "2020ha2_cb6_20k" case. A case is a way of referring to the inputs and settings used for your modeling scenario. This particular case naming scheme is used in the EPA's emissions modeling platforms.
 
 _**`ge_dat`**_
