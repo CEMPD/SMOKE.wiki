@@ -75,18 +75,14 @@ setenv IOAPI_LOCATION /proj/ie/proj/SMOKE/htran/ioapi-3.2/Linux2_x86_64ifort
 
 The following are typical directory structure under `$INSTALL_DIR` which is the top-level directory where the EMP should be downloaded to:
 
-_**`CASE`**_ (e.g., `2020ha2_cb6_20k`)
-* This directory contains the input inventories and run scripts for the "2020ha2_cb6_20k" case. A case is a way of referring to the inputs and settings used for your modeling scenario. This particular case naming scheme is used in the EPA's emissions modeling platforms.
+_**`CASE`**_ (e.g., `2020ha2_cb6_20k`): contains the input inventories and run scripts for the "2020ha2_cb6_20k" case. A case is a way of referring to the inputs and settings used for your modeling scenario. This particular case naming scheme is used in the EPA's emissions modeling platforms.
 
-_**`ge_dat`**_
-* This directory contains general ancillary files including those related to speciation, spatial allocation (gridding),
+_**`ge_dat`**_: contains general ancillary files including those related to speciation, spatial allocation (gridding),
   temporalization profiles and profile cross-reference files. This data is not case-specific.
 
-_**`ioapi`**_
-* This directory contains utility programs from the [I/O API library](https://cmascenter.org/ioapi/).
+_**`ioapi`**_: contains precompiled utility programs from the [I/O API library](https://cmascenter.org/ioapi/) and provided with the EMP (also see note on  _**Incompatible SMOKE's pre-compiled executables**_ in the **Troubleshooting** section for more information)
 
-**_`smoke5.0`_**
-* This directory contains the individual SMOKE executable programs (e.g. Smkinven, Grdmat, Spcmat, etc.) and various helper scripts.
+**_`smoke5.0`_**: contains individual precompiled SMOKE executable programs (e.g. Smkinven, Grdmat, Spcmat, etc.) and various helper scripts; provided with the EMP. (See note on _**Incompatible SMOKE's pre-compiled executables**_ in the **Troubleshooting** section for more information). Note that the helper script came with one version of the EMP may not work with other version of the EMP.
 
 ### Case-specific directories (`$CASE_ROOT`)
 
