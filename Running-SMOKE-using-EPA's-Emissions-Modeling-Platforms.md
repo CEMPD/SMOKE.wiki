@@ -44,6 +44,33 @@ Meteorology input files that had been processed by the [Meteorology-Chemistry In
 
 NOTE: The inventory year is not necessarily must be same as modeling year (e.g., EMP 2020 can be processed to model air quality in 2023 using MCIP files for 2023). See notes on **Customizing directory_definitions.csh for new system** for settings that might need to be made for SMOKE to find and read meteorology input files.
 
+## Customizing EMP setups for new system
+
+Each EMP comes with a _`directory_definitions.csh`_ script (located in `$CASE_ROOT/scripts/directory_definitions.csh`, definition of "$CASE_ROOT" will be discussed later) which defines values of set of environmental variables controlling path to key directories and settings of the EMP. This _`directory_definitions.csh`_ script should be modified to corresponding data structure of the new system.
+
+In the following are list of variables of which value need to be changed in order to run EPA's EMP or adapting EMP for a new modeling study on a new system
+
+* **`INSTALL_DIR`**: Path to top-level directory where the EMP packages are downloaded to.
+* **`MET_ROOT`**: Location of MCIP input files (also see note on `ASSIGNS_FILE`)
+* **`CASE`**: Specifies a specific emission scenarios in an EMP. For example, the 2020 EMP has `2020ha2_cb6_20k` for base year 2020; the 2022v1 EMP has `2022hc_cb6_22m` for base year 2022 and `2026hc_cb6_22m` for future year 2026 and so on.
+* **`PROJECT_ROOT`**: Typically defined as $INSTALL_DIR and should not be changed; specifies top-level directory where `$CASE` and other directories are located in (see note on **_Directory Structure_**)
+* **`CASE_ROOT`**: Typically defined as $PROCASE_ROOT/$CASE and should not be changed; specifies directory where SMOKE input and output files located in.
+* **`REGION_ABBREV`**: Specifies model grid ID used in output filename labeling
+* **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `$GRIDDESC` (which defined in EMP run script) 
+* **`ASSIGNS_FILE`**: Should not be changed. The content of $ASSIGNS_FILE also should not be changed except for filename pattern of MCIP files if not match the filenames in `$INSTALL_DIR/met`. Generally speaking, the `ASSIGNS_FILE` utilizes Linux command to infer filename of MCIP input files from the episode date, but the inferred file naming may not match the input files (e.g., `GRIDCRO2D.12US1.35L.YYYYMMDD.nc` vs `GRIDCRO2D.12US1.35L.YYMMDD.ncf`)
+* **`MODEL_LABEL`**: This variable should not be changed. The `$ASSIGNS_FILE` use value of `$MODEL_LABEL` to infer location of SMOKE executable files (e.g., `$INSTALL_DIR/smk5.0/Linux2_x86_64ifort`) and other EMP helper scripts.
+* (Optional) **`SMOKE_LOCATION`**: By default, SMOKE uses pre-compiled executables provided with the EMP (e.g., executables in `$INSTALL_DIR/smk5.0/Linux2_x86_64ifort`. However, these executables were compiled specifically for EPA's system and may not work on the new system. Specifying `SMOKE_LOCATION` to use a customized SMOKE executable on the new system.
+```
+setenv SMOKE_LOCATION /proj/ie/proj/SMOKE/SMOKE_INSTALL/Linux2_x86_64ifort
+```
+* (Optional) **`IOAPI_LOCATION`**: By default, SMOKE uses pre-compiled I/O API executables under `$INSTALL_DIR/ioapi`. Similarly to SMOKE pre-compiled executables, the I/O API may not work on the new system. Specifying `IOAPI_LOCATION` to use a customized IOAPI executable on the new system.
+```
+setenv IOAPI_LOCATION /proj/ie/proj/SMOKE/htran/ioapi-3.2/Linux2_x86_64ifort
+```
+* Settings of other variables should not be changed
+* Settings of `EMF`* variables are not relevant on non-EPA system and could be ignored 
+
+
 ## Directory Structure
 
 Using the 2020 EMP as an example, after installation, the INSTALL_DIR contains the following directories:
@@ -72,50 +99,7 @@ _**`ioapi`**_
 * _smoke_out_: contains SMOKE output files for point and merged files from mrggrd for nonpoint source sectors. The output files are grouped by model domain and chemistry mechanism
 
 
-## Customizing _`directory_definitions.csh`_ for new system
-```
-vi $INSTALL_DIR/2020ha2_cb6_20k/scripts/directory_definitions.csh
-```
 
-In the following are list of variables of which value need to be changed in order to run EPA's EMP or adapting EMP for a new modeling study on a new system
-
-* **`INSTALL_DIR`**: Path to top-level directory that contains directories 2020ha2_cb6_20k, ge_dat, smoke5.0, ioapi
-```
-setenv INSTALL_DIR "/proj/ie/proj/SMOKE/platform_2020ha2"
-```
-* **`MET_ROOT`**: Location of MCIP input files (also see note on `ASSIGNS_FILE`)
-```
-setenv MET_ROOT "/proj/ie/proj/SMOKE/platform_2020ha2/met"
-```
-
-* **`CASE`**: Specifies top-level directory where SMOKE input and output files located in. If replicating EPA's EMP, value of `CASE` should not be changed.
-```
-setenv CASE "2020ha2_cb6_20k"
-```
-
-* **`REGION_IOAPI_GRIDNAME`**: Specifies model grid ID in the `GRIDDESC`. If replicating EPA's EMP, value of `REGION_IOAPI_GRIDNAME` should not be changed.
-```
-setenv REGION "Continental US 12km large"
-setenv REGION_ABBREV "12US1" # affects filename labeling
-setenv REGION_IOAPI_GRIDNAME "12US1_459X299" # should match GRIDDESC
-```
-
-* **`ASSIGNS_FILE`**: Should not be changed. The content of $ASSIGNS_FILE also should not be changed except for filename pattern of MCIP files if not match the filenames in `$INSTALL_DIR/met`. Generally speaking, the `ASSIGNS_FILE` utilizes Linux command to infer filename of MCIP input files from the episode date, but the inferred file naming may not match the input files (e.g., `GRIDCRO2D.12US1.35L.YYYYMMDD.nc` vs `GRIDCRO2D.12US1.35L.YYMMDD.ncf`)
-
-* **`MODEL_LABEL`**: This variable should not be changed. The `$ASSIGNS_FILE` use value of `$MODEL_LABEL` to infer location of SMOKE executable files (e.g., `$INSTALL_DIR/smk5.0/Linux2_x86_64ifort`) and other EMP helper scripts.
-
-* (Optional) **`SMOKE_LOCATION`**: By default, SMOKE uses pre-compiled executables provided with the EMP (e.g., executables in `$INSTALL_DIR/smk5.0/Linux2_x86_64ifort`. However, these executables were compiled specifically for EPA's system and may not work on the new system. Specifying `SMOKE_LOCATION` to use a customized SMOKE executable on the new system.
-```
-setenv SMOKE_LOCATION /proj/ie/proj/SMOKE/SMOKE_INSTALL/Linux2_x86_64ifort
-```
-
-* (Optional) **`IOAPI_LOCATION`**: By default, SMOKE uses pre-compiled I/O API executables under `$INSTALL_DIR/ioapi`. Similarly to SMOKE pre-compiled executables, the I/O API may not work on the new system. Specifying `IOAPI_LOCATION` to use a customized IOAPI executable on the new system.
-```
-setenv IOAPI_LOCATION /proj/ie/proj/SMOKE/htran/ioapi-3.2/Linux2_x86_64ifort
-```
- 
-* Settings of other variables should not be changed
-* Settings of `EMF`* variables are not relevant on non-EPA system and could be ignored 
 
 
 ## Run Script Structure
