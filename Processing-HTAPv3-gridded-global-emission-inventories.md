@@ -11,7 +11,7 @@ HTAPv3 data is accessible to all users and can be downloaded from [European Comm
 
 HTAPv3 data files are classified by pollutant (e.g., edgar_HTAPv3_2018_CO.zip; edgar_HTAPv3_2018_NOx.zip); each file contains variables representing emissions data of the 16 detailed sectors (e.g., HTAPv3_2_1_Domestic_Aviation, HTAPv3_2_2_International_Aviation). Currently SMOKE does not support the length of variable name in HTAPv3 input files. Furthermore, the longitude array in HTAPv3 is in [-180, 180] degree format which needs to be converted to [0, 360] degree format before it can be processed through SMOKE.
 
-# 2. Processing HTAPv3 data with SMOKE
+# 2. Processing HTAPv3 data with SMOKE (Example Case)
 
 This Example Case illustrate processing HTAPv3 0.1 x 0.1 degree annual dataset for one representative day in August 2018 (August 07, 2018) using SMOKE and following EPA Emission Modeling Platform structure.
 
