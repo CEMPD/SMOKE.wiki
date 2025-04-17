@@ -88,18 +88,14 @@ _**`ioapi`**_
 **_`smoke5.0`_**
 * This directory contains the individual SMOKE executable programs (e.g. Smkinven, Grdmat, Spcmat, etc.) and various helper scripts.
 
-### Case-specific directories
+### Case-specific directories (`$CASE_ROOT`)
 
-**2020ha2_cb6_20k**
 * _inputs_: contains emission inventories for the year 2020 including national CEMS emissions, nonroad inventories and onroad activity data, and point and nonpoint inventories
 * _intermed_: contains intermediate output files and log files from SMOKE core programs 
 * _premerged_: contains output files from **`smkmerge`** program for nonpoint source sector and airport sector. These output files can subsequently be merged by using **`mrggrd`** program
 * _reports_: contains output report file in ascii format created by **`smkreport`** program
 * _scripts_: contains directory_definitions.csh, helper files and SMOKE running scripts for nonpoint, point, biogenic and onroad sectors
 * _smoke_out_: contains SMOKE output files for point and merged files from mrggrd for nonpoint source sectors. The output files are grouped by model domain and chemistry mechanism
-
-
-
 
 
 ## Run Script Structure
