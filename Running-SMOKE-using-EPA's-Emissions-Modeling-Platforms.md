@@ -1,6 +1,6 @@
 ## Introduction
 
-This documentation is intended to help users run SMOKE via EPA's [Emissions Modeling Platforms](https://www.epa.gov/air-emissions-modeling/emissions-modeling-platforms). The [SMOKE User's Manual (v5.0)](https://cmascenter.org/smoke/documentation/5.0/html/) details the individual SMOKE programs including input and output file formats, and program settings. The sections below discuss how the run scripts provided by the modeling platform are structured to run SMOKE and how users might need to modify those run scripts and their settings depending on the modeling being done.
+This documentation is intended to help users run SMOKE via EPA's [Emissions Modeling Platforms](https://www.epa.gov/air-emissions-modeling/emissions-modeling-platforms). The [SMOKE User's Manual (v5.1)](https://cmascenter.org/smoke/documentation/5.1/html/) details the individual SMOKE programs including input and output file formats, and program settings. The sections below discuss how the run scripts provided by the modeling platform are structured to run SMOKE and how users might need to modify those run scripts and their settings depending on the modeling being done.
 
 (This document is still being developed and incomplete at this time)
 
@@ -71,40 +71,6 @@ _**`ioapi`**_
 * _scripts_: contains directory_definitions.csh, helper files and SMOKE running scripts for nonpoint, point, biogenic and onroad sectors
 * _smoke_out_: contains SMOKE output files for point and merged files from mrggrd for nonpoint source sectors. The output files are grouped by model domain and chemistry mechanism
 
-## Example for obtaining and setup U.S. EPA's EMP 2020 on new system
-* Specify top level directory `INSTALL_DIR` and download EMP
-```
-setenv INSTALL_DIR /proj/ie/proj/SMOKE/platform_2020ha2
-mkdir -p $INSTALL_DIR
-cd $INSTALL_DIR
-
-# Download entire EMP 2020 to $INSTALL_DIR/gaftp.epa.gov 
-wget --no-check-certificate --no-parent -r "https://gaftp.epa.gov/Air/emismod/2020/"
-
-# Run scripts and input files are often compressed to zip file. Unzip them
-cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020
-unzip smoke_2020_platform_core_22sep2023.zip                      # EMP run scripts 
-
-cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions      # Emission input files by source sectors
-unzip "*.zip" # Unzip all zipped file
-
-cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ancillary_data     # ancillary data ($GE_DAT)
-unzip "*.zip"
-
-cd $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/spatial_surrogates # Spatial surrogates
-unzip "*.zip"
-
-# Link or move directories for better management
-cd $INSTALL_DIR
-ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020ha2_cb6_20k $INSTALL_DIR/
-ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ancillary_data/ge_dat $INSTALL_DIR/ge_dat
-ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/spatial_surrogates/ge_dat/gridding/surrogates $INSTALL_DIR/ge_dat/gridding/
-ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/smoke5.0 $INSTALL_DIR/
-ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/ioapi $INSTALL_DIR/
-ln -s $INSTALL_DIR/gaftp.epa.gov/Air/emismod/2020/2020emissions/2020ha2_cb6_20k/inputs $INSTALL_DIR/2020ha2_cb6_20k/
-```
-
-* Obtain MCIP files for EMP 2020 using the above instruction and put into `$INSTALL_DIR/met` 
 
 ## Customizing _`directory_definitions.csh`_ for new system
 ```
