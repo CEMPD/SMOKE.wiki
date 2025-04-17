@@ -13,7 +13,7 @@ HTAPv3 data files are classified by pollutant (e.g., edgar_HTAPv3_2018_CO.zip; e
 
 # 2. Processing HTAPv3 data with SMOKE
 
-This Example Case illustrate processing HTAPv3 0.1 x 0.1 degree annual dataset for one representing day in August 2018 (August 07, 2018) using SMOKE and following EPA Emission Modeling Platform structure.
+This Example Case illustrate processing HTAPv3 0.1 x 0.1 degree annual dataset for one representative day in August 2018 (August 07, 2018) using SMOKE and following EPA Emission Modeling Platform structure.
 
 The attached _**HTAPv3_ExampleCase.zip**_ package includes a shell script `download_HTAPv3.csh` to accommodate the downloading HTAPv3 data and a Python script `HTAP_processing.py` to accommodate processing downloaded HTAPv3 data for SMOKE. This python script performs the following tasks:
 
@@ -47,19 +47,29 @@ ENERGY,SO2,Energy,0,/proj/ie/proj/SMOKE/htran/smoke_training_Oct2024/2018gg_18j/
 ENERGY,CO,Energy,0,/proj/ie/proj/SMOKE/htran/smoke_training_Oct2024/2018gg_18j/inputs/htap/edgar_HTAPv3_2018_CO.nc
 ```
 
-In this list file, "ENERGY" acts as the Source Classification Codes (SCCs) for HTAP source sectors, based on which SMOKE will apply temporal and speciation profiles to allocate annual emissions to hours and model species. "Energy" is the corresponding variable name in the HTAP input netcdf files that represent emissions of individual pollutants (e.g., VOC, NOX, etc.) of the respective "ENERGY". Since annual emission data is being processed, the month value is set to number "0" since annual data is being processed.
+In this list file, "ENERGY" acts as "pseudo" Source Classification Codes (SCCs) for HTAP source sectors, based on which SMOKE will apply temporal and speciation profiles to allocate annual emissions to hours and model species. "Energy" is the corresponding variable name in the HTAP input netcdf files that represent emissions of individual pollutants (e.g., VOC, NOX, etc.) of the respective "ENERGY". Since annual emission data is being processed, the month value is set to number "0" since annual data is being processed.
 
-## Auxiliary Files
+## Auxiliary Files ($GE_DAT)
 ### GEOCODE Files
-For processing gridded global emission inventories, GEOCODE_LEVEL[1-4] files are used instead of the COSTCY file to define geographical regions. Currently, all GEOCODE levels specify the same country, ocean/water body, and country-level territories. GEOCODE files level 1-4 (geocode[1-4]_edgar.txt) are provided in the **HTAPv3_ExampleCase.zip**
+For processing gridded global emission inventories, GEOCODE_LEVEL[1-4] files are used instead of the COSTCY file to define geographical regions. Currently, all GEOCODE levels specify the same country, ocean/water body, and country-level territories. GEOCODE files level 1-4 ($GE_DAT/geocode[1-4]_edgar.txt) are provided in the **HTAPv3_ExampleCase.zip**
 
 ### GRIDMASK File
-The GRIDMASK file is an I/O API-netCDF formatted file that map each grid cell in the HTAPv3 gridded emission to geographical regions and time zones. The GRIDMASK file must be in same resolution of input gridded emission files (i.e., 0.1 x 0.1 degree in this example). A GRIDMASK input file (`GRIDMASK_EDGAR.ncf`) is provided in **HTAPv3_ExampleCase.zip** and contains two variables: (GEOCODE and TZONES):
+The GRIDMASK file is an I/O API-netCDF formatted file that map each grid cell in the HTAPv3 gridded emission to geographical regions and time zones. The GRIDMASK file must be in same resolution of input gridded emission files (i.e., 0.1 x 0.1 degree in this example). A GRIDMASK input file (`$GE_DAT/GRIDMASK_EDGAR.ncf`) is provided in **HTAPv3_ExampleCase.zip** and contains two variables: (GEOCODE and TZONES):
 
 * GEOCODE is 6 digit integer (e.g., 001000) country code based on GEOCODE_LEVEL2 file.
 
 * TZONES is time zone by country.  
 
 ### Temporal and Speciation Profiles
+Set of temporal (`tref` and `tpro`) and speciations (`gsref` and `gspro`) profiles are provided in **HTAPv3_ExampleCase.zip**. These profiles must contain valid entries for pseudo SCCs defined in the emission list file. These profiles are developed for modeling application in the U.S. and may need modifications for applications in other regions.
 
+### Running the HTAP script
+An example run script `Annual_htap_12US1_2018gg_18j.csh` is provided in **HTAPv3_ExampleCase.zip**. This run script follows EPA Emission Modeling Platform structure and ,for this example case, only processes for one representative day in a month (both M_TYPE and L_TYPE are set to "aveday"). If the script was run successfully, a single 2-D CMAQ ready emission output file for August 7th is created.
 
+(Optional) Generate 3-D Emissions Data
+SMOKE utility Layalloc can be employed to distribute the 2-D HTAP Energy emissions to the vertical model layers. An example run script `run_layalloc_edgar.csh` is provided in the **HTAPv3_ExampleCase.zip**. This run script uses the LAYER_FRACTION file defined in $GE_DAT/layers_gfed.txt which has the following content:
+```
+1,0,50,0.25
+2,50,2000,0.75
+```
+In this example, 25% of emission from the 2-D file will be allocated to model layers between 0 and 50 meters, and the remaining 75% will be allocated to model layers between 50 and 2000 meters. (More information on the format of Layalloc and LAYER_FRACTION is in the [SMOKE User Guide](https://www.cmascenter.org/smoke/documentation/5.1/html/ch03s03s08.html)).
