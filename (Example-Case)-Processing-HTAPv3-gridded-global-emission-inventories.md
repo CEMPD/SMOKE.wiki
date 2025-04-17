@@ -66,7 +66,7 @@ Set of temporal (`tref` and `tpro`) and speciations (`gsref` and `gspro`) profil
 ### Running the HTAP script
 An example run script `Annual_htap_12US1_2018gg_18j.csh` is provided in _**ExamplePackage**_. This run script follows EPA Emission Modeling Platform structure and ,for this example case, only processes for one representative day in a month (both M_TYPE and L_TYPE are set to "aveday"). If the script was run successfully, a single 2-D CMAQ ready emission output file for August 7th is created.
 
-(Optional) Generate 3-D Emissions Data
+### (Optional) Generate 3-D Emissions Data
 SMOKE utility Layalloc can be employed to distribute the 2-D HTAP Energy emissions to the vertical model layers. An example run script `run_layalloc_edgar.csh` is provided in the _**ExamplePackage**_. This run script uses the LAYER_FRACTION file defined in $GE_DAT/layers_gfed.txt which has the following content:
 ```
 1,0,50,0.25
