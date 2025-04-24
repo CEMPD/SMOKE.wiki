@@ -43,7 +43,8 @@ The U.S. EPA released each EMP with data files and run scripts for users to proc
 
 ## Obtaining meteorology input files
 Meteorology input files that had been processed by the [Meteorology-Chemistry Interface Processor (MCIP)](https://github.com/USEPA/CMAQ/tree/main/PREP/mcip) are required for processing emissions from several sectors including biogenics (beis4), onroad, onroad_ca_adj, dust (afdust/canada_afdust/canada_ptdust), and point sources if Laypoint program is used to calculate plume rise. 
-MCIP data is not included in the EMP package but provided as component of the EPA's CMAQ modeling platforms and are distributed on [CMAS Data Warehouse](https://registry.opendata.aws/cmas-data-warehouse/). Instruction on obtaining MCIP files for 2020 - 2022 EMP modeling year are provided in their corresponding instruction pages.
+
+MCIP data is not included in the EMP package but provided as component of the EPA's air modeling platforms for 4 km, 12 km and 36 km modeling domains (Note: not all MCIP files for all domain resolutions available for each air quality modeling platform). Certain processing tool, such as [the I/O API M3WNDW](https://www.cmascenter.org/ioapi/documentation/all_versions/html/M3WNDW.html), could be employed for subsetting MCIP file to a smaller domains. MCIP files can be obtained from [CMAS Data Warehouse](https://registry.opendata.aws/cmas-data-warehouse/). Instruction on obtaining MCIP files for 2020 - 2022 EMP modeling year are provided in their corresponding instruction pages.
 
 NOTE: The inventory year is not necessarily must be same as modeling year (e.g., EMP 2022 can be processed to model air quality in 2023 using MCIP files for 2023). Furthermore, not all sectors require MCIP files to process their emissions. See notes on **Customizing EMP setups for new system** for settings that might need to be made for SMOKE to find and read meteorology input files.
 
@@ -171,15 +172,17 @@ months of the year, and both must be run.
 * **`SPINUP_DURATION`**: Specifies number of spin up days preceding the months specified in `RUN_MONTHS` that emissions will be processed for. More information in Section 11 in [info_2020ha2_package_22sep2023.txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt)
 * **`SPINUP_MONTH_END`**: Specifies whether the last $SPINUP_DURATION days of quarter 2/3/4 should be run at the end of a quarter (Y), or at the start of the next quarter (N). For example, if running with SPINUP_DURATION = 10: When N (old behavior), Q1 will include 10 day spinup and end on 3/21; Q2 will cover 3/22 through 6/20. When Y, Q1 will include 10 day spinup and end on 3/31 (including all of March), remaining quarters will function as if spinup = 0.
 
-* **L_TYPE** and **M_TYPE**:
+#### **`L_TYPE`** and **`M_TYPE`**:
   * **L_TYPE**: controls _**temporal**_ program in processing daily emissions   
 
   * **M_TYPE**: controls **_smkmerge_** program in merging intermediate outputs from other core programs including from temporal to generate final emission output file at desire frequent
-  * Values of L_TYPE and M_TYPE: 
+  * Values of `L_TYPE` and `M_TYPE`: 
     * `all`: Hourly emissions are calculated for every day of the modeling period. The output hourly emissions can vary between every day of the modeling period.
     * `week`: Hourly emissions are calculated for all days in one "representative" week of a month. That week is then duplicated for all weeks in the month. The output hourly emissions can vary between each day of the week, but will not vary week-to-week within the month.
     * `mwdss`: Hourly emissions are calculated for one representative Monday, representative weekday (Tuesday through Friday), representative Saturday, and representative Sunday for the month. These days are then duplicated throughout the month. The output hourly emissions can vary between Mondays, other weekdays, Saturdays and Sundays within the month, but will not vary week-to-week within the month.
     * `aveday`: Hourly emissions are calculated for one representative day of each month, meaning emissions for all days within a month are the same.
+
+  * See Notes on [MRGDATE_FILES](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA%27s-Emissions-Modeling-Platforms/_edit#mrgdate_files) for additional information.
 
 ## Helper Files
 
@@ -246,38 +249,53 @@ rwc, 12US1, smkreport, all, 0, 0, Y
 
 ### sectorlist
 
-Example of sectorlist content (excerpted from sectorlist_2020ha2_cb6_20k)
+Example of sectorlist content (excerpted from sectorlist_2022ha2_cb6_20k)
 
 ```
 sector,sectorcase,sectbaseyr,mrgapproach,prevyrspinup,endzip,speciation,mergesector,projectroot
-"ocean_cl2","none","2020","$OCL2ROOT$GRID$EXT","SectBaseYr","N","","Y",""
-"afdust","2020ha2_cb6_20k","2020","week_Y","SectBaseYr","N","","N",""
-"afdust_adj","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
-"airports","2020ha2_cb6_20k","2020","week_Y","SectBaseYr","N","","Y",""
-"beis4","2020ha2_cb6_20k","2020","all","actualMet","N","","N",""
-"canmex_ag","2020ha2_cb6_20k","2020","mwdss_N","SectBaseYr","N","","Y",""
-"canada_og2D","2020ha2_cb6_20k","2020","mwdss_N","SectBaseYr","N","","Y",""
-"fertilizer","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","N",""
-"livestock","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
-"nonpt","2020ha2_cb6_20k","2020","week_Y","SectBaseYr","N","","Y",""
-"nonroad_gas","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","Y",""
-"nonroad_diesel","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","Y",""
-"np_oilgas","2020ha2_cb6_20k","2020","aveday_N","SectBaseYr","N","","Y",""
-"np_solvents","2020ha2_cb6_20k","2020","aveday_N","SectBaseYr","Y","","Y",""
-"onroad_gas","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
-"onroad_diesel","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
-"onroad_ca_adj_gas","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
-"onroad_ca_adj_diesel","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","Y",""
-"canada_onroad","2020ha2_cb6_20k","2020","week_N","SectBaseYr","N","","Y",""
-"mexico_onroad","2020ha2_cb6_20k","2020","week_N","SectBaseYr","N","","Y",""
-"pt_oilgas","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","N",""
-"ptnonipm","2020ha2_cb6_20k","2020","mwdss_Y","SectBaseYr","N","","N",""
-"rwc","2020ha2_cb6_20k","2020","all","SectBaseYr","Y","","N",""
+"ocean_cl2","none","2022","$OCL2ROOT$GRID$EXT","SectBaseYr","N","","Y",""
+"afdust","2022hc_cb6_22m","2022","week_Y","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"afdust_adj","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"airports","2022hc_cb6_22m","2022","all","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canmex_ag","2022hc_cb6_22m","2022","mwdss_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canada_og2D","2022hc_cb6_22m","2022","mwdss_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"cmv_c1c2_12","2022hc_cb6_22m","2022","all","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"cmv_c3_12","2022hc_cb6_22m","2022","all","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"livestock","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"nonpt","2022hc_cb6_22m","2022","week_Y","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"nonroad_gas","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"nonroad_diesel","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"np_oilgas","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"np_solvents","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"openburn","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"onroad_gas","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"onroad_diesel","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"onroad_ca_adj_gas","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"onroad_ca_adj_diesel","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canada_onroad","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"mexico_onroad","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canada_afdust","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canada_afdust_adj","2022hc_cb6_22m","2022","all","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canmex_area","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canmex_point","2022hc_cb6_22m","2022","mwdss_N","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canada_ptdust","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"canada_ptdust_adj","2022hc_cb6_22m","2022","all","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"pt_oilgas","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptagfire","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptegu","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptfire-rx","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptfire-wild","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptfire_othna","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptnonipm","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"rail","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"rwc","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"fertilizer","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
+"beis4","2022hc_cb6_22m","2022","all","actualMet","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
 ```
 
 The sectorlist file controls which sectors are included in the sector merge. This file is included in the package along with the run scripts, and is located in the $CASE/scripts directory for each case. Within the sectorlist file, the 'mergesector' column controls which sectors are merged (Y or N). The column "mrgapproach" indicates the temporal approach used for each sector, i.e. nonroad uses the mwdss approach including holidays (mwdss_Y) while np_solvents uses aveday without holidays (aveday_N). The "mergesector" column indicates if the sector should be merged.
 
-The merging run script will read the sectorlist file and determine which input files to provide to the SMOKE program Mrggrid for each day of the modeling period. The mapping of representative days for each day of the modeling period is specified in the smk_merge_dates file under smoke5.0 directory provided with the 2020 EMP package (e.g., smoke5.0/scripts/run/2020/smk_merge_dates_202001.txt)
+The merging run script will read the sectorlist file and determine which input files to provide to the SMOKE program Mrggrid for each day of the modeling period. The mapping of representative days for each day of the modeling period is specified in a `smk_merge_dates` file, defined by variable `MRGDATE_FILES` in each run script. (See note on [MRGDATE_FILES](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA%27s-Emissions-Modeling-Platforms/_edit#mrgdate_files) for more detail)
 
 By default, the sector merge scripts are configured to exclude biogenics and RWC. Some CMAQ modelers may wish to include biogenic emissions in the gridded emissions files and not have CMAQ compute biogenics inline. The newest versions of CMAQ include features 
 which require the RWC sector emissions to be passed into CMAQ separately. So, both the output directory and the individual filenames of the merged emissions indicate whether beis and RWC are included. By default they are both excluded so the files are output to a directory called "merged_nobeis_norwc" and each filename says "nobeis_norwc". To run the sector merge with biogenics or RWC, set the mergesector column to Y for the 'beis4' and 'rwc' sectors. 
@@ -287,6 +305,47 @@ To merge in alternative biogenic emissions files, edit the sectorlist by changin
 Many point sectors have mergesector set to N (e.g. ptegu, othpt) because they do not have any 2-D gridded emissions. 
 
 Fertilizer is also excluded from the sector merge by default, because ammonia emissions from fertilizer are generated within CMAQ using bidirectional flux. 
+
+### MRGDATE_FILES
+Variable `$MRGDATE_FILES` in each run script specifies date lookup table (`smk_merge_dates_YYYYMM.txt`) from which SMOKE uses to map calendar date to emission date for merging process. (Note that $MRGDATE_FILES is not necessary point to the exact date lookup file for modeling episode but to any lookup file in a same directory where the EMP's helper scripts can look for the correct lookup file for the intended episode)
+Example content of a [smk_merge_dates](https://github.com/CEMPD/SMOKE/blob/master/scripts/platform/smk_dates/2022/smk_merge_dates_202208.txt):
+
+```
+    Date, aveday_N, aveday_Y,  mwdss_N,  mwdss_Y,   week_N,   week_Y,      all
+20220801, 20220802, 20220802, 20220808, 20220808, 20220808, 20220808, 20220801
+20220802, 20220802, 20220802, 20220809, 20220809, 20220809, 20220809, 20220802
+20220803, 20220802, 20220802, 20220809, 20220809, 20220810, 20220810, 20220803
+20220804, 20220802, 20220802, 20220809, 20220809, 20220811, 20220811, 20220804
+20220805, 20220802, 20220802, 20220809, 20220809, 20220812, 20220812, 20220805
+20220806, 20220802, 20220802, 20220813, 20220813, 20220813, 20220813, 20220806
+20220807, 20220802, 20220802, 20220814, 20220814, 20220814, 20220814, 20220807
+20220808, 20220802, 20220802, 20220808, 20220808, 20220808, 20220808, 20220808
+20220809, 20220802, 20220802, 20220809, 20220809, 20220809, 20220809, 20220809
+20220810, 20220802, 20220802, 20220809, 20220809, 20220810, 20220810, 20220810
+20220811, 20220802, 20220802, 20220809, 20220809, 20220811, 20220811, 20220811
+20220812, 20220802, 20220802, 20220809, 20220809, 20220812, 20220812, 20220812
+20220813, 20220802, 20220802, 20220813, 20220813, 20220813, 20220813, 20220813
+20220814, 20220802, 20220802, 20220814, 20220814, 20220814, 20220814, 20220814
+20220815, 20220802, 20220802, 20220808, 20220808, 20220808, 20220808, 20220815
+20220816, 20220802, 20220802, 20220809, 20220809, 20220809, 20220809, 20220816
+20220817, 20220802, 20220802, 20220809, 20220809, 20220810, 20220810, 20220817
+20220818, 20220802, 20220802, 20220809, 20220809, 20220811, 20220811, 20220818
+20220819, 20220802, 20220802, 20220809, 20220809, 20220812, 20220812, 20220819
+20220820, 20220802, 20220802, 20220813, 20220813, 20220813, 20220813, 20220820
+20220821, 20220802, 20220802, 20220814, 20220814, 20220814, 20220814, 20220821
+20220822, 20220802, 20220802, 20220808, 20220808, 20220808, 20220808, 20220822
+20220823, 20220802, 20220802, 20220809, 20220809, 20220809, 20220809, 20220823
+20220824, 20220802, 20220802, 20220809, 20220809, 20220810, 20220810, 20220824
+20220825, 20220802, 20220802, 20220809, 20220809, 20220811, 20220811, 20220825
+20220826, 20220802, 20220802, 20220809, 20220809, 20220812, 20220812, 20220826
+20220827, 20220802, 20220802, 20220813, 20220813, 20220813, 20220813, 20220827
+20220828, 20220802, 20220802, 20220814, 20220814, 20220814, 20220814, 20220828
+20220829, 20220802, 20220802, 20220808, 20220808, 20220808, 20220808, 20220829
+20220830, 20220802, 20220802, 20220809, 20220809, 20220809, 20220809, 20220830
+20220831, 20220802, 20220802, 20220809, 20220809, 20220810, 20220810, 20220831
+```
+In this example, each calendar day in August 2022 is mapped to a day in corresponding columns aveday_N, aveday_Y, mwdss_N, mwdss_Y and so on. Descriptions of `all`, `week` `mwdss` and `aveday` are discussed in the [`L_TYPE` and `M_TYPE` section above](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA%27s-Emissions-Modeling-Platforms/_edit#l_type-and-m_type), whereas `_Y` and `_N` indicate special treatment for holidays in the month. There is no US holiday in August, so date values assigned to `_N` and `_Y` are identical. For example, if an emission sector is specified with `aveday` for `L_TYPE` and `M_TYPE`, its emissions will only be processed for a single day, 20220802. If `mwdss` is specified for L_TYPE` and `M_TYPE`, emissions from this sector will be processed for 4 days including: 20220808 (representative Monday), 20220809 (Tuesday, representative for all other weekdays), 20220813 (Saturday) and 20220814 (Sunday).
+
 
 ## Helper Scripts
 
