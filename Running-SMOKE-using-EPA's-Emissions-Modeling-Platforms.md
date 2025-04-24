@@ -293,16 +293,16 @@ sector,sectorcase,sectbaseyr,mrgapproach,prevyrspinup,endzip,speciation,mergesec
 "beis4","2022hc_cb6_22m","2022","all","actualMet","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
 ```
 
-The sectorlist file controls which sectors are included in the sector merge. This file is included in the package along with the run scripts, and is located in the $CASE/scripts directory for each case. Within the sectorlist file, the 'mergesector' column controls which sectors are merged (Y or N). The column "mrgapproach" indicates the temporal approach used for each sector, i.e. nonroad uses the mwdss approach including holidays (mwdss_Y) while np_solvents uses aveday without holidays (aveday_N). The "mergesector" column indicates if the sector should be merged.
+The sectorlist file controls which sectors are included in the sector merge. This file is included in the package along with the run scripts, and is located in the `$CASE/scripts` directory for each case. Within the sectorlist file, the 'mergesector' column controls which sectors are merged (Y or N). The column "mrgapproach" indicates the temporal approach used for each sector, i.e. nonroad uses the `mwdss` approach including holidays (`mwdss_Y`) while np_solvents uses `aveday` without holidays (`aveday_N`). The "mergesector" column indicates if the sector should be merged.
 
 The merging run script will read the sectorlist file and determine which input files to provide to the SMOKE program Mrggrid for each day of the modeling period. The mapping of representative days for each day of the modeling period is specified in a `smk_merge_dates` file, defined by variable `MRGDATE_FILES` in each run script. (See note on [MRGDATE_FILES](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA%27s-Emissions-Modeling-Platforms/_edit#mrgdate_files) for more detail)
 
 By default, the sector merge scripts are configured to exclude biogenics and RWC. Some CMAQ modelers may wish to include biogenic emissions in the gridded emissions files and not have CMAQ compute biogenics inline. The newest versions of CMAQ include features 
-which require the RWC sector emissions to be passed into CMAQ separately. So, both the output directory and the individual filenames of the merged emissions indicate whether beis and RWC are included. By default they are both excluded so the files are output to a directory called "merged_nobeis_norwc" and each filename says "nobeis_norwc". To run the sector merge with biogenics or RWC, set the mergesector column to Y for the 'beis4' and 'rwc' sectors. 
+which require the RWC sector emissions to be passed into CMAQ separately. So, both the output directory and the individual filenames of the merged emissions indicate whether beis and RWC are included. By default they are both excluded so the files are output to a directory called `merged_nobeis_norwc` and each filename says `nobeis_norwc`. To run the sector merge with biogenics or RWC, set the mergesector column to `Y` for the 'beis4' and 'rwc' sectors. 
 
-To merge in alternative biogenic emissions files, edit the sectorlist by changing the 'beis4' sector name to the sector name of your choice, and make sure your biogenic emissions files exist in the $CASE/premerged/[sector name] directory with filenames adhering to the file name convention used by other sectors.
+To merge in alternative biogenic emissions files, edit the sectorlist by changing the 'beis4' sector name to the sector name of your choice, and make sure your biogenic emissions files exist in the `$CASE/premerged/[sector name]` directory with filenames adhering to the file name convention used by other sectors.
 
-Many point sectors have mergesector set to N (e.g. ptegu, othpt) because they do not have any 2-D gridded emissions. 
+Many point sectors have mergesector set to N (e.g. `ptegu`, `othpt`) because they do not have any 2-D gridded emissions. 
 
 Fertilizer is also excluded from the sector merge by default, because ammonia emissions from fertilizer are generated within CMAQ using bidirectional flux. 
 
@@ -376,11 +376,38 @@ smoke5.0/scripts/run/path_parser.py | Takes the path to a file and parses out th
 
 ### Running part of a month
 
-See Section 12 in [info_2020ha2_package_22sep2023 .txt](https://gaftp.epa.gov/Air/emismod/2020/info_2020ha2_package_22sep2023.txt).
+(Adapted from [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016/v1/general_for_running_other_grids.txt))
+
+The run scripts provided in each EMP are designed to process emissions for a full calendar year. This behavior can be easily changed to process only certain months using the `RUN_MONTHS` parameter. Running SMOKE for a full month is easier to set up than running a partial month. But if met data is only available for certain dates, or if certain sectors have long run times which would be exacerbated by 
+running SMOKE for more days than are needed, then you may wish to set up these scripts to run SMOKE for only part of a month.
+
+If you want to run SMOKE for only part of a month, that can be done one of two ways:
+
+1) Use `SPINUP_DURATION`. This is the easiest method, but will only work if the only partial month you need to run is at the beginning of your modeling period. Here, you can set `RUN_MONTHS` = the list of full months that you need, not including the partial month; and set SPINUP_DURATION = however many days you need from the end of the previous month. For example, to run SMOKE for 6/21 through 7/31, use `RUN_MONTHS` = "7" and `SPINUP_DURATION` = 10.
+
+2) Use the run settings file (RUNSET): `$INSTALL_DIR/[CASE]/scripts/run_settings.txt`. Here, you can list the days for which you want Smkmerge/Movesmrg to *not* run. The quality assurance program m3stat must also be turned off for the days you want to skip. 
+
+The general format for using the run settings file in this manner is: 
+[sector], [grid], [program], PART4, [first day you want to skip], [last day you want to skip], N
+
+[program] = movesmrg for onroad, smkmerge for other sectors. Also create a second line for the m3stat program. For the sector merge, set both [sector] and [program] to "mrggrid". For the onroad merge, set [sector] to the onroad sector name (e.g. onroad, onroad_ca_adj) and [program] to "mrggrid". Always use PART4 for `smkmerge/movesmrg/m3stat/mrggrid`. 
+
+For example, to skip 1/1-1/15 for the ag sector and only run 1/16-1/31, add these two lines to run_settings.txt:
+```
+ag, 12US1, smkmerge, PART4, 01/01/2017, 01/15/2017, N
+ag, 12US1, m3stat, PART4, 01/01/2017, 01/15/2017, N
+```
+With either method, `DAYS_PER_RUN = 1` is recommended for onroad SMOKE-MOVES processing for any partial month. The configuration will not work if, for example, `DAYS_PER_RUN` = 7 and the first day of your modeling period is in the middle of a 7-day block.
+
+For sectors with representative dates, we recommend having SMOKE always generate emissions for the full month, i.e. for all representative dates in the month, rather than skipping certain representative dates. Using the above ag example, turning 1/1-1/15 off for the ptnonipm sector would result in skipping the representative dates that you need to cover the 1/16-1/31 period. Related to this, it is possible to set [sector] = "all" in `run_settings.txt` but is advised against because of the impact that would have on sectors with representative dates; you might end up skipping a representative date that you actually need. 
+
+The afdust adjustments step does not support use of the run settings file. Instead, for afdust, do the following:
+- Run the SMOKE job for full months (representative dates)
+- At the bottom of the afdust adjustments job script, replace `afdust_adj_emf.csh` with `afdust_adj_emf_customdates.csh`. The customdates version of the script will automatically skip any day where there is no `METCRO2D` file. (The most common reason for wanting to run emissions for only part of a month is because met data is only available for part of a month. If you do actually have met data for the days you want to skip, then either move that met data temporarily, or just let the job run for the full month.)
 
 ### Running for a different grid
 
-See [general_for_running_other_grids.txt](https://gaftp.epa.gov/Air/emismod/2016/v1/general_for_running_other_grids.txt)
+See [note from EMP 2016v1](https://gaftp.epa.gov/Air/emismod/2016/v1/general_for_running_other_grids.txt) for detail instructions
 
 Note: Processing meteorological adjusted fugitive dust (`afdust_adj`) requires grid-specific Afdust transportable fraction (XPORTFAC) file. This file could be created either by using [EPA's provided package](https://gaftp.epa.gov/Air/emismod/2016/beta/scripts/smoke_2016beta_platform_utilities.zip) or by windowing from XPORTFAC file provided with the EMP for the 12US1 domain to target domain buy using IOAPI m3wndw tool. 
 
