@@ -45,7 +45,7 @@ The U.S. EPA released each EMP with data files and run scripts for users to proc
 Meteorology input files that had been processed by the [Meteorology-Chemistry Interface Processor (MCIP)](https://github.com/USEPA/CMAQ/tree/main/PREP/mcip) are required for processing emissions from several sectors including biogenics (beis4), onroad, onroad_ca_adj, dust (afdust/canada_afdust/canada_ptdust), and point sources if Laypoint program is used to calculate plume rise. 
 MCIP data is not included in the EMP package but provided as component of the EPA's CMAQ modeling platforms and are distributed on [CMAS Data Warehouse](https://registry.opendata.aws/cmas-data-warehouse/). Instruction on obtaining MCIP files for 2020 - 2022 EMP modeling year are provided in their corresponding instruction pages.
 
-NOTE: The inventory year is not necessarily must be same as modeling year (e.g., EMP 2022 can be processed to model air quality in 2023 using MCIP files for 2023). Furthermore, not all sectors require MCIP files to process their emissions. See notes on **Customizing directory_definitions.csh for new system** for settings that might need to be made for SMOKE to find and read meteorology input files.
+NOTE: The inventory year is not necessarily must be same as modeling year (e.g., EMP 2022 can be processed to model air quality in 2023 using MCIP files for 2023). Furthermore, not all sectors require MCIP files to process their emissions. See notes on **Customizing EMP setups for new system** for settings that might need to be made for SMOKE to find and read meteorology input files.
 
 ## Customizing EMP setups for new system
 
