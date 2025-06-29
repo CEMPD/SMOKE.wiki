@@ -252,50 +252,33 @@ rwc, 12US1, smkreport, all, 0, 0, Y
 Example of sectorlist content (excerpted from sectorlist_2022ha2_cb6_20k)
 
 ```
-sector,sectorcase,sectbaseyr,mrgapproach,prevyrspinup,endzip,speciation,mergesector,projectroot
-"ocean_cl2","none","2022","$OCL2ROOT$GRID$EXT","SectBaseYr","N","","Y",""
-"afdust","2022hc_cb6_22m","2022","week_Y","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"afdust_adj","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"airports","2022hc_cb6_22m","2022","all","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canmex_ag","2022hc_cb6_22m","2022","mwdss_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canada_og2D","2022hc_cb6_22m","2022","mwdss_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"cmv_c1c2_12","2022hc_cb6_22m","2022","all","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"cmv_c3_12","2022hc_cb6_22m","2022","all","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"livestock","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"nonpt","2022hc_cb6_22m","2022","week_Y","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"nonroad_gas","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"nonroad_diesel","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"np_oilgas","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"np_solvents","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"openburn","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"onroad_gas","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"onroad_diesel","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"onroad_ca_adj_gas","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"onroad_ca_adj_diesel","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canada_onroad","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"mexico_onroad","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canada_afdust","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canada_afdust_adj","2022hc_cb6_22m","2022","all","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canmex_area","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canmex_point","2022hc_cb6_22m","2022","mwdss_N","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canada_ptdust","2022hc_cb6_22m","2022","week_N","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"canada_ptdust_adj","2022hc_cb6_22m","2022","all","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"pt_oilgas","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"ptagfire","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"ptegu","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"ptfire-rx","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"ptfire-wild","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"ptfire_othna","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"ptnonipm","2022hc_cb6_22m","2022","mwdss_Y","SectBaseYr","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"rail","2022hc_cb6_22m","2022","aveday_N","SectBaseYr","N","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"rwc","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"fertilizer","2022hc_cb6_22m","2022","all","SectBaseYr","Y","","Y","/work/EMIS/users/averstyn/WO262.1/2022_package"
-"beis4","2022hc_cb6_22m","2022","all","actualMet","N","","N","/work/EMIS/users/averstyn/WO262.1/2022_package"
+sector,        sectorcase,   sectbaseyr, mrgapproach, prevyrspinup, endzip, speciation, mergesector, projectroot
+"afdust",      "2022hc_cb6_22m",  "2022",   "week_Y", "SectBaseYr",    "N",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"afdust_adj",  "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"airports",    "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "N",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"cmv_c1c2_12", "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "N",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"cmv_c3_12",   "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "N",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"livestock",   "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"nonpt",       "2022hc_cb6_22m",  "2022",   "week_Y", "SectBaseYr",    "N",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"nonroad_gas", "2022hc_cb6_22m",  "2022",  "mwdss_Y", "SectBaseYr",    "N",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"np_oilgas",   "2022hc_cb6_22m",  "2022", "aveday_N", "SectBaseYr",    "N",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"np_solvents", "2022hc_cb6_22m",  "2022", "aveday_N", "SectBaseYr",    "Y",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"onroad_gas",  "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"pt_oilgas",   "2022hc_cb6_22m",  "2022",  "mwdss_Y", "SectBaseYr",    "N",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptagfire",    "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptegu",       "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptfire-rx",   "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptfire-wild", "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"ptnonipm",    "2022hc_cb6_22m",  "2022",  "mwdss_Y",  "SectBaseYr",   "N",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"rail",        "2022hc_cb6_22m",  "2022", "aveday_N", "SectBaseYr",    "N",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"rwc",         "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"fertilizer",  "2022hc_cb6_22m",  "2022",      "all", "SectBaseYr",    "Y",   "", "Y", "/work/EMIS/users/averstyn/WO262.1/2022_package"
+"beis4",       "2022hc_cb6_22m",  "2022",      "all",  "actualMet",    "N",   "", "N", "/work/EMIS/users/averstyn/WO262.1/2022_package"
 ```
 
 The sectorlist file controls which sectors are included in the sector merge. This file is included in the package along with the run scripts, and is located in the `$CASE/scripts` directory for each case. Within the sectorlist file, the 'mergesector' column controls which sectors are merged (Y or N). The column "mrgapproach" indicates the temporal approach used for each sector, i.e. nonroad uses the `mwdss` approach including holidays (`mwdss_Y`) while np_solvents uses `aveday` without holidays (`aveday_N`). The "mergesector" column indicates if the sector should be merged.
 
-The merging run script will read the sectorlist file and determine which input files to provide to the SMOKE program Mrggrid for each day of the modeling period. The mapping of representative days for each day of the modeling period is specified in a `smk_merge_dates` file, defined by variable `MRGDATE_FILES` in each run script. (See note on [MRGDATE_FILES](https://github.com/CEMPD/SMOKE/wiki/Running-SMOKE-using-EPA%27s-Emissions-Modeling-Platforms/_edit#mrgdate_files) for more detail)
+The merging run script will read the sectorlist file and determine which input files to provide to the SMOKE program Mrggrid for each day of the modeling period. The mapping of representative days for each day of the modeling period is specified in a `smk_merge_dates` file, defined by variable `MRGDATE_FILES` in each run script. (See note on [MRGDATE_FILES](https://github.com/CEMPD/SMOKE/wiki/A.-Overall-Instructions-on-Running-SMOKE-using-EPA's-Emissions-Modeling-Platforms#mrgdate_files) for more detail)
 
 By default, the sector merge scripts are configured to exclude biogenics and RWC. Some CMAQ modelers may wish to include biogenic emissions in the gridded emissions files and not have CMAQ compute biogenics inline. The newest versions of CMAQ include features 
 which require the RWC sector emissions to be passed into CMAQ separately. So, both the output directory and the individual filenames of the merged emissions indicate whether beis and RWC are included. By default they are both excluded so the files are output to a directory called `merged_nobeis_norwc` and each filename says `nobeis_norwc`. To run the sector merge with biogenics or RWC, set the mergesector column to `Y` for the 'beis4' and 'rwc' sectors. 
