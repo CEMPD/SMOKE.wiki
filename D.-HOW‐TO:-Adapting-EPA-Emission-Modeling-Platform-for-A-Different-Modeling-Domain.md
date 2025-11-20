@@ -25,4 +25,6 @@ Under `INSTALL_DIR`, create `ge_dat` directory in corresponding to setting of `G
 Emission inventory input file for RWC should be placed under directory path specified by `CASEINPUTS` (e.g., `rwc_2022v2_platform_EPA_09apr2025_nf_v1_12LISTOS.csv`). This input file could be created either by copying directly from `2022v2 EMP` package or from using `smkextract` utility.
 
 5. Creating/Modifying EMP runscript for RWC
-Runscript for RWC should be placed under `CASESCRIPTS/nonpoint`. We recommend adapting the corresponding RWC's runscript from `2022v2 EMP` (e.g. [Annual_rwc_12US1_2022he_cb6_22m.csh](https://github.com/CEMPD/SMOKE/blob/master/scripts/platform/utils/smkscript/examples/Annual_rwc_12US1_2022he_cb6_22m.csh) for `12LISTOS`. [smkscript](https://github.com/CEMPD/SMOKE/tree/master/scripts/platform/utils/smkscript) utility helps facilitate this adaptation.
+Runscript for RWC should be placed under `CASESCRIPTS/nonpoint`. We recommend adapting the corresponding RWC's runscript from `2022v2 EMP` (e.g. [Annual_rwc_12US1_2022he_cb6_22m.csh](https://github.com/CEMPD/SMOKE/blob/master/scripts/platform/utils/smkscript/examples/Annual_rwc_12US1_2022he_cb6_22m.csh) for `12LISTOS`. 
+
+[smkscript](https://github.com/CEMPD/SMOKE/tree/master/scripts/platform/utils/smkscript) utility helps facilitate this adaptation. 
