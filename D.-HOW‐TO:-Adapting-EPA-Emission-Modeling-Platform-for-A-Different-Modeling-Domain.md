@@ -175,5 +175,5 @@ While not shown in this example run script, in situation where modified speciati
 
 (ii) If the target SCC representing a new emission source which does not have existing settings, new entries of GSREF and GSPRO (e.g., `setenv GSREFTMP_Z "${GE_DAT}/speciation/gsref_new_rwc_sources_north_carolina_v0.txt"` and `setenv GSPROTMP_Z "${GE_DAT}/speciation/gspro_new_rwc_sources_north_carolina_v0.txt"`) with appropriate setting values and format could be added to the run script
 
-(iii) Run the runscript once to get the combine GSREF and GSPRO, then modify the combined GSREF and GSPRO as needed. After that, replace all GSREF* and GSPRO* settings in the runscript with the combined ones and execute the runscript again.
+(iii) Run the runscript once to get the combine GSREF and GSPRO, then modify the combined GSREF and GSPRO as needed. After that, remove all existing GSREF* and GSPRO* settings in the runscript and replace them with `setenv GSREF <combined_gsref>` and `setenv GSPRO <combined_gspro>` that point to the combined ones and execute the runscript again.
 
