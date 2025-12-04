@@ -1,5 +1,7 @@
 In this HOW-TO, we will adapt the [EPA 2022v2 Emission Modeling Platform (EMP 2022v2)](https://github.com/CEMPD/SMOKE/wiki/A.1.-EPA-2022v2-Emission-Modeling-Platform) for modeling domain stemmed from the [Long Island Sound Tropospheric Ozone Study (LISTOS)](https://www-f.nescaum.org/documents/listos). This 12LISTOS domain is the same domain used in [SMOKE Example Case](https://github.com/CEMPD/SMOKE-ExampleCase-v2). We will discuss the processing for Residential Wood Combustion (rwc) sector as an example case.
 
+# D.1. General Approach
+
 1. [Obtaining 2022v2 EMP packages](https://github.com/CEMPD/SMOKE/wiki/A.1.-EPA-2022v2-Emission-Modeling-Platform#obtaining-2022v2-emp-packages)
 
 2. Modify/Create `directory_definitions.csh` for target domain (12LISTOS)
@@ -29,17 +31,25 @@ Runscript for RWC should be placed under `CASESCRIPTS/nonpoint`. We recommend ad
 
 [smkscript](https://github.com/CEMPD/SMOKE/tree/master/scripts/platform/utils/smkscript) utility helps facilitate this adaptation.
 
+# D.2. Deep Dive Into Example Run Script
+
 Let's take a dive into an example run script [Annual_rwc_2022he_cb6_22m_12LISTOS.csh](https://github.com/CEMPD/SMOKE/blob/master/scripts/platform/utils/smkscript/examples/Annual_rwc_2022he_cb6_22m_12LISTOS.csh) to examine its content and where relevant modification could be made:
 
-5.1. Sector Name
+**Sector Name**
 
 `setenv SECTOR "rwc"`: $SECTOR could take any name but it should be kept consistent in other settings such as [run_settings.txt](https://github.com/CEMPD/SMOKE/wiki/A.-Overall-Instructions-on-Running-SMOKE-using-EPA's-Emissions-Modeling-Platforms#run_settingstxt) and [sectorlist](https://github.com/CEMPD/SMOKE/wiki/A.-Overall-Instructions-on-Running-SMOKE-using-EPA's-Emissions-Modeling-Platforms#sectorlist)
 
-5.2. Getting general settings from `directory_definitions.csh`
 
-`source /proj/ie/proj/SMOKE/htran/12LISTOS/2022he_cb6_22m/scripts/directory_definitions.csh`: this `directory_definitions.csh` should be identical to the one created in Step #2 above
 
-5.3. Spatial Gridding Surrogates
+**Getting general settings from `directory_definitions.csh`**
+
+`source /proj/ie/proj/SMOKE/htran/12LISTOS/2022he_cb6_22m/scripts/directory_definitions.csh`
+
+This `directory_definitions.csh` should be identical to the one created in [General Approach](https://github.com/CEMPD/SMOKE/wiki/D.-HOW%E2%80%90TO%3A-Adapting-EPA-Emission-Modeling-Platform-for-A-Different-Modeling-Domain/_edit#d1-general-approach) above
+
+
+
+**Spatial Gridding Surrogates**
 
 ```
 setenv SRGDESC "${GE_DAT}/gridding/srgdesc_CONUS12_2022v2_04apr2025_12sep2025_v2.txt" 
@@ -52,8 +62,54 @@ These settings dictate how SMOKE apply spatial surrogates to aggregate county-le
 Also note that case study, spatial surrogate files developed for 12US1 domain are directly applied for 12LISTOS domain, omitting the step of generating spatial surrogates specific to 12LISTOS domain. This is because 12LISTOS (inner) domain is a subset of 12US1 (outer) with its grid corners perfectly aligned with grid corners of 12US1. SMOKE core Gridmat is smart enough to apply the spatial surrogates of outer to inner domains when such conditions are met. Otherwise, spatial surrogates specific to target domain are required.
 
     
+**Temporal Allocation**
+
+```
+## Inputs for all sectors
+...
+setenv ATREF "${GE_DAT}/temporal/tref_general_2022platform_09oct2024_v1"
+setenv PTREF "${GE_DAT}/temporal/tref_general_2022platform_31may2025_nf_v4"
+setenv MTREF "${GE_DAT}/temporal/mtref_onroad_MOVES_2017NEI_03sep2020_v1"
+setenv MTREF_1 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month01_04apr2025_v0"
+setenv MTREF_12 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month12_04apr2025_v0"
+setenv MTREF_5 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month05_04apr2025_v0"
+setenv MTREF_9 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month09_04apr2025_v0"
+setenv MTREF_2 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month02_04apr2025_v0"
+setenv MTREF_3 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month03_04apr2025_v0"
+setenv MTREF_4 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month04_04apr2025_v0"
+setenv MTREF_6 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month06_04apr2025_v0"
+setenv MTREF_10 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month10_04apr2025_v0"
+setenv MTREF_11 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month11_04apr2025_v0"
+setenv MTREF_8 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month08_04apr2025_v0"
+setenv MTREF_7 "${GE_DAT}/temporal/mtref_2022v2_onroad_MOVES_month07_04apr2025_v0"
+#
+setenv MTPRO_MONTHLY "${GE_DAT}/temporal/tpro_monthly_general_2022platform_13jun2024_nf_v1"
+setenv ATPRO_MONTHLY "${GE_DAT}/temporal/tpro_monthly_general_2022platform_13jun2024_nf_v1"
+setenv ATPRO_WEEKLY "${GE_DAT}/temporal/tpro_weekly_general_2022platform_26nov2024_v1"
+setenv ATPRO_HOURLY "${GE_DAT}/temporal/tpro_hourly_general_2022platform_26nov2024_v1"
+setenv PTPRO_WEEKLY "${GE_DAT}/temporal/tpro_weekly_general_2022platform_26nov2024_v1"
+setenv PTPRO_MONTHLY "${GE_DAT}/temporal/tpro_monthly_general_2022platform_13jun2024_nf_v1"
+setenv PTPRO_HOURLY "${GE_DAT}/temporal/tpro_hourly_general_2022platform_26nov2024_v1"
+setenv MTPRO_WEEKLY "${GE_DAT}/temporal/mtpro_weekly_onroad_MOVES_2022v2_04apr2025_v0"
+setenv MTPRO_HOURLY "${GE_DAT}/temporal/mtpro_hourly_onroad_MOVES_2022v2_01apr2025_v0"
+setenv ATPRO_HOURLY_NCF "${GE_DAT}/temporal/Gentpro_TPRO_HOUR_HOURLY_BASH_NH3.agNH3_bash_2022m_12US1.ncf"
+setenv ATPRO_DAILY "${GE_DAT}/temporal/atpro_daily_Gentpro_RWC_2022hc_19jun2024_nf_v1"
+```
+
+Refer to [SMOKE User Manual](https://www.cmascenter.org/smoke/documentation/5.2/html/ch06s03.html) for description of Temporal cross-reference file (TREF) and Temporal Profile files (TPRO). 
+
+Note that in EMP runscripts and as shown in this example, TREF and TPRO and all source type including nonpoint (ATREF, ATPRO), point (PTREF, PTRO) and mobile/onroad (MTREF and MTPRO) could be listed in a same runscript. Upon execution, the EMP's helper scripts will determine source type from input emission files and select the corresponding TREF and TPRO settings (i.e., ATREF and ATPRO for **rwc** in this example).
+
+In this example script, under `## Inputs specific to this sector and/or job`, there are second appearances of ATREF and ATPRO settings:
+
+```
+## Inputs specific to this sector and/or job
+...
+setenv ATREF "${GE_DAT}/temporal/atref_2020platform_rwc_10apr2025_nf_v4" # VALID PATH ; DUPLICATED SETTING
+setenv ATPRO_MONTHLY "${GE_DAT}/temporal/atpro_monthly_Gentpro_RWC_2022hc_19jun2024_nf_v1" # VALID PATH ; DUPLICATED SETTING
+```
+
+Note how [smkscript](https://github.com/CEMPD/SMOKE/tree/master/scripts/platform/utils/smkscript) utility gave warning on "DUPLICATED SETTING" on these second appearances. These second appearances of ATREF and ATPRO overwrite values from their first appearances, and their setting values are considered as final values in subsequent processing steps. Analogously, if there are third appearances of ATREF and ATPRO in later part of EMP runscript, their values will overwrite all values in earlier appearances. 
 
 
-
-
-
+**Speciation Allocation**
