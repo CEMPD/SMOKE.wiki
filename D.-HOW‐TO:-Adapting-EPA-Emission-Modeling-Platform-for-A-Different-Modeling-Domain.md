@@ -116,53 +116,53 @@ Note how [smkscript](https://github.com/CEMPD/SMOKE/tree/master/scripts/platform
 
 ```
 # Speciation Profile Cross-reference
-setenv GSCNV "${GE_DAT}/speciation/gscnv_SPECIATE_5_3_fromS2S_20230911_16jun2025_v1.txt" # VALID PATH
-setenv GSREFTMP_X1A "${GE_DAT}/speciation/gsref_minnesota_metals_05dec2017_v0.txt" # VALID PATH
-setenv GSREFTMP_X5B "${GE_DAT}/speciation/gsref_hg_2017platform_geothermal_06apr2020_v0.txt" # VALID PATH
-setenv GSREF_SUMMER "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_nostarts_summer_15apr2025_v0.txt" # VALID PATH
-setenv GSREF_WINTER "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_nostarts_winter_15apr2025_v0.txt" # VALID PATH
-setenv GSREFTMP_A "${GE_DAT}/speciation/gsref_static_cap_pf4_2014v1_platform_23jan2017_v0.txt" # VALID PATH
-setenv GSREFTMP_C "${GE_DAT}/speciation/gsref_static_nox_hono_pf4_2014v1_platform_04jan2024_nf_v4.txt" # VALID PATH
-setenv GSREFTMP_B "${GE_DAT}/speciation/gsref_sulf__2014v1_platform_23jan2017_v0.txt" # VALID PATH
-setenv GSREFTMP_E "${GE_DAT}/speciation/gsref_pm25_2022platform_04jun2025_v4.txt" # VALID PATH
-setenv GSREFTMP_F "${GE_DAT}/speciation/gsref_voc_2022platform_16jun2025_v3.txt" # VALID PATH
-setenv GSREFTMP_H "${GE_DAT}/speciation/gsref_nonhapvoc_2022platform_10apr2025_nf_v2.txt" # VALID PATH
-setenv GSREFTMP_X1 "${GE_DAT}/speciation/gsref_metals_chromium_stationary_2014v1_platform_17jan2017_v0.txt" # VALID PATH
-setenv GSREFTMP_X4 "${GE_DAT}/speciation/gsref_dieselpm_2014v1_platform_15apr2020_nf_v2.txt" # VALID PATH
-setenv GSREFTMP_X5 "${GE_DAT}/speciation/gsref_hg_2017_2021_platforms_02jun2025_nf_v6.txt" # VALID PATH
-setenv GSREFTMP_H1 "${GE_DAT}/speciation/gsref_nonhapvoc_2022hd_oilgas_basin_specific_ramboll_16apr2025_v0.txt" # VALID PATH
-setenv GSREFTMP_F1 "${GE_DAT}/speciation/gsref_voc_2022hd_oilgas_basin_specific_ramboll_16apr2025_v0.txt" # VALID PATH
-setenv GSREFTMP_H2 "${GE_DAT}/speciation/gsref_nonhapvoc_2022hd_oilgas_combo_ERG_16apr2025_v0.txt" # VALID PATH
-setenv GSREFTMP_F2 "${GE_DAT}/speciation/gsref_voc_2022hd_oilgas_combo_ERG_16apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_1 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m1_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_2 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m2_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_4 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m4_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_3 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m3_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_5 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m5_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_6 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m6_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_7 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m7_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_8 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m8_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_9 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m9_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_10 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m10_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_11 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m11_21apr2025_v0.txt" # VALID PATH
-setenv GSREF_STARTS_12 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m12_21apr2025_v0.txt" # VALID PATH
+setenv GSCNV "${GE_DAT}/speciation/gscnv_SPECIATE_5_3_fromS2S_20230911_16jun2025_v1.txt" 
+setenv GSREFTMP_X1A "${GE_DAT}/speciation/gsref_minnesota_metals_05dec2017_v0.txt" 
+setenv GSREFTMP_X5B "${GE_DAT}/speciation/gsref_hg_2017platform_geothermal_06apr2020_v0.txt" 
+setenv GSREF_SUMMER "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_nostarts_summer_15apr2025_v0.txt" 
+setenv GSREF_WINTER "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_nostarts_winter_15apr2025_v0.txt" 
+setenv GSREFTMP_A "${GE_DAT}/speciation/gsref_static_cap_pf4_2014v1_platform_23jan2017_v0.txt" 
+setenv GSREFTMP_C "${GE_DAT}/speciation/gsref_static_nox_hono_pf4_2014v1_platform_04jan2024_nf_v4.txt" 
+setenv GSREFTMP_B "${GE_DAT}/speciation/gsref_sulf__2014v1_platform_23jan2017_v0.txt" 
+setenv GSREFTMP_E "${GE_DAT}/speciation/gsref_pm25_2022platform_04jun2025_v4.txt" 
+setenv GSREFTMP_F "${GE_DAT}/speciation/gsref_voc_2022platform_16jun2025_v3.txt" 
+setenv GSREFTMP_H "${GE_DAT}/speciation/gsref_nonhapvoc_2022platform_10apr2025_nf_v2.txt" 
+setenv GSREFTMP_X1 "${GE_DAT}/speciation/gsref_metals_chromium_stationary_2014v1_platform_17jan2017_v0.txt" 
+setenv GSREFTMP_X4 "${GE_DAT}/speciation/gsref_dieselpm_2014v1_platform_15apr2020_nf_v2.txt" 
+setenv GSREFTMP_X5 "${GE_DAT}/speciation/gsref_hg_2017_2021_platforms_02jun2025_nf_v6.txt" 
+setenv GSREFTMP_H1 "${GE_DAT}/speciation/gsref_nonhapvoc_2022hd_oilgas_basin_specific_ramboll_16apr2025_v0.txt" 
+setenv GSREFTMP_F1 "${GE_DAT}/speciation/gsref_voc_2022hd_oilgas_basin_specific_ramboll_16apr2025_v0.txt" 
+setenv GSREFTMP_H2 "${GE_DAT}/speciation/gsref_nonhapvoc_2022hd_oilgas_combo_ERG_16apr2025_v0.txt" 
+setenv GSREFTMP_F2 "${GE_DAT}/speciation/gsref_voc_2022hd_oilgas_combo_ERG_16apr2025_v0.txt" 
+setenv GSREF_STARTS_1 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m1_21apr2025_v0.txt" 
+setenv GSREF_STARTS_2 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m2_21apr2025_v0.txt" 
+setenv GSREF_STARTS_4 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m4_21apr2025_v0.txt" 
+setenv GSREF_STARTS_3 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m3_21apr2025_v0.txt" 
+setenv GSREF_STARTS_5 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m5_21apr2025_v0.txt" 
+setenv GSREF_STARTS_6 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m6_21apr2025_v0.txt" 
+setenv GSREF_STARTS_7 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m7_21apr2025_v0.txt" 
+setenv GSREF_STARTS_8 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m8_21apr2025_v0.txt" 
+setenv GSREF_STARTS_9 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m9_21apr2025_v0.txt" 
+setenv GSREF_STARTS_10 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m10_21apr2025_v0.txt" 
+setenv GSREF_STARTS_11 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m11_21apr2025_v0.txt" 
+setenv GSREF_STARTS_12 "${GE_DAT}/speciation/gsref_MOVES5_custom_speciation_2022hd_all_starts_m12_21apr2025_v0.txt" 
 # Speciation Profiles Definitions with Split Factors
-setenv GSPROTMP_A "${GE_DAT}/speciation/gspro_static_cmaq_21feb2012_v13.txt" # VALID PATH
-setenv GSPROTMP_C "${GE_DAT}/speciation/gspro_PM2_5_AE6_Spec_5_3_S2S_20230911_01nov2023_v0.txt" # VALID PATH
-setenv GSPROTMP_B "${GE_DAT}/speciation/gspro_sulf_29jun2007_v1.txt" # VALID PATH
-setenv GSPROTMP_D "${GE_DAT}/speciation/gspro_CB6R3_AE7_nointegrate_Spec_5_3_S2S_20230911_01nov2023_nf_v1.txt" # VALID PATH
-setenv GSPROTMP_E "${GE_DAT}/speciation/gspro_CB6R3_AE7_integrate_Spec_5_3_S2S_20230911_01nov2023_v1.txt" # VALID PATH
-setenv GSPROTMP_I "${GE_DAT}/speciation/gspro_speciated_voc_cb6cmaq_21jul2017_v1.txt" # VALID PATH
-setenv GSPROTMP_G "${GE_DAT}/speciation/gspro_nox_hono_pf4_06aug2008_v0.txt" # VALID PATH
-setenv GSPROTMP_F "${GE_DAT}/speciation/gspro_haps_2022platform_03jun2024_v0.txt" # VALID PATH
-setenv GSPROTMP_M "${GE_DAT}/speciation/gspro_NMOG_HAPs_only_22dec2022_v1.txt" # VALID PATH
-setenv GSPROTMP_E1 "${GE_DAT}/speciation/gspro_CB6R3_AE7_integrate_tracer_Spec_5_3_S2S_20230911_01nov2023_v0.txt" # VALID PATH
-setenv GSPROTMP_X1 "${GE_DAT}/speciation/gspro_hapmetals_05dec2017_nf_v2.txt" # VALID PATH
-setenv GSPROTMP_X2 "${GE_DAT}/speciation/gspro_chromium_05dec2017_nf_v2.txt" # VALID PATH
-setenv GSPROTMP_X3 "${GE_DAT}/speciation/gspro_hg_2017platform_16apr2020_nf_v1.txt" # VALID PATH
-setenv GSPROTMP_X4 "${GE_DAT}/speciation/gspro_pahs_2014v1_nata_16jul2024_v1.txt" # VALID PATH
-setenv GSPROTMP_X5 "${GE_DAT}/speciation/gspro_diesel_pm_2014v1_nata_21oct2016_nf_v1.txt" # VALID PATH
-setenv GSPROTMP_D1 "${GE_DAT}/speciation/gspro_CB6R3_AE7_criteria_tracer_Spec_5_3_S2S_20230911_01nov2023_v1.txt" # VALID PATH
+setenv GSPROTMP_A "${GE_DAT}/speciation/gspro_static_cmaq_21feb2012_v13.txt" 
+setenv GSPROTMP_C "${GE_DAT}/speciation/gspro_PM2_5_AE6_Spec_5_3_S2S_20230911_01nov2023_v0.txt" 
+setenv GSPROTMP_B "${GE_DAT}/speciation/gspro_sulf_29jun2007_v1.txt" 
+setenv GSPROTMP_D "${GE_DAT}/speciation/gspro_CB6R3_AE7_nointegrate_Spec_5_3_S2S_20230911_01nov2023_nf_v1.txt" 
+setenv GSPROTMP_E "${GE_DAT}/speciation/gspro_CB6R3_AE7_integrate_Spec_5_3_S2S_20230911_01nov2023_v1.txt" 
+setenv GSPROTMP_I "${GE_DAT}/speciation/gspro_speciated_voc_cb6cmaq_21jul2017_v1.txt" 
+setenv GSPROTMP_G "${GE_DAT}/speciation/gspro_nox_hono_pf4_06aug2008_v0.txt" 
+setenv GSPROTMP_F "${GE_DAT}/speciation/gspro_haps_2022platform_03jun2024_v0.txt" 
+setenv GSPROTMP_M "${GE_DAT}/speciation/gspro_NMOG_HAPs_only_22dec2022_v1.txt" 
+setenv GSPROTMP_E1 "${GE_DAT}/speciation/gspro_CB6R3_AE7_integrate_tracer_Spec_5_3_S2S_20230911_01nov2023_v0.txt" 
+setenv GSPROTMP_X1 "${GE_DAT}/speciation/gspro_hapmetals_05dec2017_nf_v2.txt" 
+setenv GSPROTMP_X2 "${GE_DAT}/speciation/gspro_chromium_05dec2017_nf_v2.txt" 
+setenv GSPROTMP_X3 "${GE_DAT}/speciation/gspro_hg_2017platform_16apr2020_nf_v1.txt" 
+setenv GSPROTMP_X4 "${GE_DAT}/speciation/gspro_pahs_2014v1_nata_16jul2024_v1.txt" 
+setenv GSPROTMP_X5 "${GE_DAT}/speciation/gspro_diesel_pm_2014v1_nata_21oct2016_nf_v1.txt" 
+setenv GSPROTMP_D1 "${GE_DAT}/speciation/gspro_CB6R3_AE7_criteria_tracer_Spec_5_3_S2S_20230911_01nov2023_v1.txt" 
 ```
 
 Refer to [SMOKE User Manual](https://www.cmascenter.org/smoke/documentation/5.2/html/ch06s05.html) for description of pollutant-to-pollutant conversion files (GSCNV), speciation cross-reference file (GSPRO) and speciation profile file (GSPRO).
